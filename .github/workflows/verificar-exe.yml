@@ -1,0 +1,48 @@
+name: Verificar instalación de Windows
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publicar catálogo estable"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validar el instalador publicado y abrir la ventana instalada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $cfg = Get-Content app/package.json -Raw | ConvertFrom-Json
+          $tag = 'v' + $cfg.version
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" | ConvertFrom-Json
+          $asset = $release.assets | Where-Object name -like '*.exe'
+          if (!$asset -or $asset.size -lt 30000000) { throw 'Falta el instalador' }
+          gh release download $tag -p '*.exe' -D "$env:RUNNER_TEMP/setup"
+          $file = Get-ChildItem "$env:RUNNER_TEMP/setup/*.exe" | Select-Object -First 1
+          if ("sha256:$((Get-FileHash $file.FullName).Hash)" -ne $asset.digest) { throw 'La suma no coincide' }
+          $dir = 'C:\IvoryTest'
+          $job = Start-Process $file.FullName -ArgumentList '/S',"/D=$dir" -Wait -PassThru
+          if ($job.ExitCode -ne 0) { throw "NSIS: $($job.ExitCode)" }
+          $exe = Join-Path $dir ($cfg.build.productName + '.exe')
+          if (!(Test-Path $exe) -or !(Test-Path "$dir/resources/app.asar")) { throw 'Faltan archivos de la aplicación' }
+          $process = Start-Process $exe -PassThru
+          for($i=0;$i -lt 45;$i++){
+            Start-Sleep 1
+            $process.Refresh()
+            if ($process.HasExited) { throw 'La aplicación se cerró' }
+            if ($process.MainWindowHandle -ne 0 -and $process.Responding) {
+              Write-Host "Ventana activa: $($process.MainWindowTitle) ($exe)"
+              Stop-Process -Id $process.Id
+              exit 0
+            }
+          }
+          throw 'No apareció la ventana propia'
