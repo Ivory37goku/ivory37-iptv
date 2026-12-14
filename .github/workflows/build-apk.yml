@@ -26,14 +26,17 @@ jobs:
           cp ../docs/hls.min.js assets/hls.min.js
           cp ../mpegts.min.js assets/mpegts.min.js
 
-          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          if [ ! -d "$BUILD_TOOLS" ]; then
+            BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/34.* | sort -V | tail -n 1)
+          fi
           PLATFORM_JAR=$(ls $ANDROID_HOME/platforms/android-*/android.jar | sort -V | tail -n 1)
 
           javac --release 11 -cp "$PLATFORM_JAR" -d build/classes Player.java
           "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --output build/dex build/classes/com/ivory37/iptv/*.class
 
-          "$BUILD_TOOLS/aapt2" compile --dir res -o build/res/res.zip
-          "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets build/res/res.zip
+          "$BUILD_TOOLS/aapt2" compile res/drawable/iptv.xml -o build/res/
+          "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets build/res/*.flat
 
           cd build/dex
           zip -j ../unsigned.apk classes.dex
