@@ -1,14 +1,14 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
 <!-- inicio estable -->
-**[Última versión estable · v1.0.1](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+**[Última versión estable · v1.0.2](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/Ivory37-IPTV-1.0.0.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/Ivory37-IPTV-1.0.2.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.AppImage)
 <!-- fin estable -->
 
 
 
-[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/Ivory37-IPTV-1.0.0.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Para usarlo necesitas tu propia fuente HTTPS compatible con CORS.
+[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/Ivory37-IPTV-1.0.2.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Para usarlo necesitas tu propia fuente HTTPS compatible con CORS.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -16,7 +16,7 @@ Reproduce tus listas M3U y M3U8, filtra canales por categoría y guarda los favo
 
 ![Reproductor, buscador y canales de ejemplo](capturas/iptv.jpg)
 
-## Descargas por plataforma · 1.0.1
+## Descargas por plataforma · 1.0.2
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
