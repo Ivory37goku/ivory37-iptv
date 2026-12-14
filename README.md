@@ -1,8 +1,14 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
-**[Descargar la última versión estable](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)** · [Todas las plataformas](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
+<!-- inicio estable -->
+**[Última versión estable · v1.0.0](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[Descargar APK para Android](https://ivory37goku.github.io/ivory37-iptv/Ivory37-IPTV-1.0.0.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Para usarlo necesitas tu propia fuente HTTPS compatible con CORS.
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/Ivory37-IPTV-1.0.0.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/ivory37-iptv-1.0.0-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/ivory37-iptv-1.0.0-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/ivory37-iptv-1.0.0-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/ivory37-iptv-1.0.0-x64.AppImage)
+<!-- fin estable -->
+
+
+
+[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.0/Ivory37-IPTV-1.0.0.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Para usarlo necesitas tu propia fuente HTTPS compatible con CORS.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -12,7 +18,7 @@ Reproduce tus listas M3U y M3U8, filtra canales por categoría y guarda los favo
 
 ## Descargas por plataforma · 1.0.0
 
-[APK](https://ivory37goku.github.io/ivory37-iptv/Ivory37-IPTV-1.0.0.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.AppImage) · [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
+[Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
 La edición local de escritorio incluye la interfaz y el reproductor. El proveedor debe permitir HTTPS, CORS y los formatos de vídeo de tu navegador.
 
