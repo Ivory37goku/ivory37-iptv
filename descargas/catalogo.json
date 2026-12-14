@@ -3,30 +3,74 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
-      "tag_name": "v1.0.0",
-      "published_at": "2026-12-14T16:57:00Z",
-      "body": "Listas M3U y M3U8, favoritos e historial.\nUsa una fuente HTTPS compatible con CORS. No se incluyen canales.\nWindows y Linux abren el reproductor local en tu navegador.",
+      "tag_name": "v1.0.2",
+      "published_at": "2026-12-14T21:30:53Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid, Windows y Linux comparten icono, reproductor, listas M3U y Xtream Codes. La aplicación incluye la interfaz y la conexión al proveedor.",
       "assets": [
         {
-          "name": "ivory37-iptv-1.0.0-x64.exe",
-          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.exe",
+          "name": "ivory37-iptv-1.0.2-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.AppImage",
           "state": "uploaded"
         },
         {
-          "name": "ivory37-iptv-1.0.0-x64.deb",
-          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.deb",
+          "name": "ivory37-iptv-1.0.2-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.deb",
           "state": "uploaded"
         },
         {
-          "name": "ivory37-iptv-1.0.0-x64.rpm",
-          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.rpm",
+          "name": "ivory37-iptv-1.0.2-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.exe",
           "state": "uploaded"
         },
         {
-          "name": "ivory37-iptv-1.0.0-x64.AppImage",
-          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.AppImage",
+          "name": "ivory37-iptv-1.0.2-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/ivory37-iptv-1.0.2-x64.rpm",
           "state": "uploaded"
         },
+        {
+          "name": "Ivory37-IPTV-1.0.2.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/Ivory37-IPTV-1.0.2.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.0.1",
+      "published_at": "2026-12-14T17:10:00Z",
+      "body": "Reproductor de escritorio con ventana propia, icono y archivos integrados.\nAndroid mantiene la APK 1.0.0. Para ver canales necesitas listas propias y una fuente HTTPS compatible con CORS.",
+      "assets": [
+        {
+          "name": "Ivory37-IPTV-1.0.0.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/Ivory37-IPTV-1.0.0.apk",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.1-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.1-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.1-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.1-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.1/ivory37-iptv-1.0.1-x64.AppImage",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.0.0",
+      "published_at": "2026-12-14T16:57:00Z",
+      "body": "Edición anterior. Para escritorio utiliza la versión más reciente.",
+      "assets": [
         {
           "name": "Ivory37-IPTV-1.0.0.apk",
           "browser_download_url": "https://ivory37goku.github.io/ivory37-iptv/Ivory37-IPTV-1.0.0.apk",
