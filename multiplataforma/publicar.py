@@ -33,6 +33,10 @@ assets={a['name']:a for a in release['assets']}
 for f in files:
     if assets[f.name]['digest']!='sha256:'+sha(f):raise ValueError(f.name)
 if gh('api',f'repos/{repo}/commits/main','--jq','.sha')!=os.environ['GITHUB_SHA']:raise ValueError('Cambió main')
+# GitHub asigna a los borradores una ruta temporal untagged- que deja de existir.
+from urllib.parse import quote
+def download_link(file):
+    return f'https://github.com/{repo}/releases/download/{quote(tag,safe="")}/{quote(file.name,safe="")}'
 notes=Path('notes.md')
-notes.write_text('Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\n'+android['notes']+'\n\n'+'\n'.join('- ['+f.name+']('+assets[f.name]['browser_download_url']+')' for f in files))
+notes.write_text('Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\n'+android['notes']+'\n\n'+'\n'.join('- ['+f.name+']('+download_link(f)+')' for f in files))
 gh('release','edit',tag,'--draft=false','--latest','--notes-file',str(notes))
