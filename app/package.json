@@ -17,7 +17,7 @@
   "build": {
     "appId": "com.ivory37.iptv",
     "productName": "Ivory37 IPTV",
-    "files": ["main.cjs", "preload.cjs", "preload.cjs",
+    "files": ["main.cjs", "preload.cjs", "preload.cjs", "preload.cjs",
       "ui/**/*"
     ],
     "directories": {

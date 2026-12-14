@@ -1,4 +1,3 @@
-// 1. Interceptor global de fetch() para saltar CORS y bloqueos HTTP mediante el túnel 127.0.0.1:37371
 (function(){
   const rawFetch = window.fetch.bind(window);
   window.fetch = function(resource, init){
@@ -19,7 +18,25 @@
   };
 })();
 
-// 2. Registrar INMEDIATAMENTE el botón Xtream Codes antes de cualquier otra función
+const origSave = save;
+save = function(){ try { origSave(); } catch(e) {} };
+
+// Restaurar caché desde disco al arrancar (0 segundos de espera)
+(async function restoreDiskCache(){
+  try {
+    const r = await fetch('http://127.0.0.1:37371/cache', { cache: 'no-store' });
+    if (r.ok) {
+      const cachedList = await r.json();
+      if (cachedList && Array.isArray(cachedList.items) && cachedList.items.length) {
+        for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
+        lists.push(cachedList);
+        load(lists.length - 1);
+      }
+    }
+  } catch {}
+})();
+
+// Registrar inmediatamente Xtream Codes
 const account = id('account'), pass = id('pass'), host = id('host'), connect = id('connect');
 let pending;
 function reveal(show){
@@ -39,7 +56,6 @@ id('xtream').onclick = () => {
 };
 account.onclose = () => { pending?.abort(); id('login').reset(); pass.value = ''; };
 
-// 3. Historial y estantería
 const historyKey = c => c.xid || (!c.url ? key(c) : 'm' + c.i + '-' + c.name);
 function remember(){
   list.recent = [historyKey(current), ...(list.recent || []).filter(k => k !== historyKey(current))].slice(0, 12);
@@ -62,7 +78,7 @@ function shelf(){
 }
 id('clear').onclick = () => { list.recent = []; save(); shelf(); };
 
-// 4. Envío de formulario Xtream Codes (TV + Películas + Series)
+// Conexión Xtream Codes ultrarrápida (6x en paralelo + apertura inmediata)
 id('login').onsubmit = async e => {
   e.preventDefault();
   const issue = id('problem');
@@ -83,99 +99,252 @@ id('login').onsubmit = async e => {
   const controller = pending = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   connect.disabled = true;
-  issue.textContent = 'Conectando con ' + base.host + '…';
+  issue.textContent = 'Conectando…';
 
-  async function api(action){
+  async function api(paramsObj){
     const u = new URL(server + '/player_api.php');
-    u.search = new URLSearchParams({ username: user, password, ...(action ? { action } : {}) });
-    const res = await fetch(u.href, { signal: controller.signal });
+    u.search = new URLSearchParams({ username: user, password, ...paramsObj });
+    const sig = AbortSignal.any ? AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) : controller.signal;
+    const res = await fetch(u.href, { signal: sig });
     if (res.status === 401 || res.status === 403) throw Error('auth');
     if (!res.ok) throw Error('HTTP ' + res.status);
-    return res.json();
+    const txt = await res.text();
+    try { return JSON.parse(txt); } catch { return []; }
   }
 
   try {
-    const data = await api();
+    const [data, rawCats] = await Promise.all([
+      api({}),
+      api({ action: 'get_live_categories' }).catch(() => [])
+    ]);
     const info = data?.user_info;
     if (!info || Number(info.auth) !== 1) throw Error('auth');
     if (info.status && info.status.toLowerCase() !== 'active') throw Error('Cuenta inactiva (' + info.status + ')');
-    issue.textContent = 'Descargando TV, Películas y Series…';
 
-    const [liveCats, liveStreams, vodCats, vodStreams] = await Promise.all([
-      api('get_live_categories').catch(() => []),
-      api('get_live_streams').catch(() => []),
-      api('get_vod_categories').catch(() => []),
-      api('get_vod_streams').catch(() => [])
-    ]);
+    const cats = Array.isArray(rawCats) ? rawCats : [];
+    const sortedCats = [...cats].sort((a, b) => {
+      const an = String(a.category_name || '').toLowerCase();
+      const bn = String(b.category_name || '').toLowerCase();
+      const aEs = /\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(an) ? 0 : 1;
+      const bEs = /\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(bn) ? 0 : 1;
+      return aEs - bEs;
+    });
 
-    const liveNames = new Map((Array.isArray(liveCats) ? liveCats : []).map(g => [String(g.category_id), g.category_name]));
-    const vodNames = new Map((Array.isArray(vodCats) ? vodCats : []).map(g => [String(g.category_id), g.category_name]));
+    let tvItems = [];
+    let listIndex = -1;
+    const BATCH_SIZE = 6;
 
-    const tvItems = (Array.isArray(liveStreams) ? liveStreams : []).filter(c => /^\d+$/.test(String(c.stream_id))).map((c, i) => ({
-      name: c.name || 'Canal ' + (i + 1), i, group: liveNames.get(String(c.category_id)) || 'TV General',
-      xid: 'xt-live:' + server + ':' + c.stream_id, hls: false,
-      url: server + '/live/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + c.stream_id + '.ts'
-    }));
+    for (let i = 0; i < sortedCats.length; i += BATCH_SIZE) {
+      if (controller.signal.aborted) return;
+      const batch = sortedCats.slice(i, i + BATCH_SIZE);
+      if (account.open) {
+        issue.textContent = `Cargando canales (${Math.min(i + BATCH_SIZE, sortedCats.length)}/${sortedCats.length} · ${tvItems.length} listos)…`;
+      }
+      const results = await Promise.all(
+        batch.map(cat => api({ action: 'get_live_streams', category_id: String(cat.category_id) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
+      );
 
-    const vodItems = (Array.isArray(vodStreams) ? vodStreams : []).filter(c => /^\d+$/.test(String(c.stream_id))).map((c, i) => ({
-      name: c.name || 'Película ' + (i + 1), i, group: vodNames.get(String(c.category_id)) || 'Películas',
-      xid: 'xt-vod:' + server + ':' + c.stream_id, hls: (c.container_extension === 'm3u8'),
-      url: server + '/movie/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + c.stream_id + '.' + (c.container_extension || 'mp4')
-    }));
+      for (const { cat, s } of results) {
+        if (!Array.isArray(s)) continue;
+        for (const c of s) {
+          if (/^\d+$/.test(String(c.stream_id))) {
+            tvItems.push({
+              name: c.name || 'Canal ' + (tvItems.length + 1),
+              i: tvItems.length,
+              group: cat.category_name || 'TV General',
+              xid: 'xt-live:' + server + ':' + c.stream_id,
+              hls: false,
+              url: server + '/live/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + c.stream_id + '.ts'
+            });
+          }
+        }
+      }
 
-    if (!tvItems.length && !vodItems.length) throw Error('empty');
-    if (controller.signal.aborted) return;
+      if (tvItems.length > 0 && account.open) {
+        state.server = server; save();
+        for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
+        lists.push({ name: 'Xtream · TV (' + tvItems.length + '+)', items: tvItems, xt: true });
+        listIndex = lists.length - 1;
+        load(listIndex);
+        account.close();
+      } else if (listIndex >= 0 && lists[listIndex]) {
+        lists[listIndex].name = 'Xtream · TV (' + tvItems.length + ')';
+        lists[listIndex].items = tvItems;
+      }
+    }
 
-    state.server = server; save();
-    for (let idx = lists.length - 1; idx >= 0; idx--) if (lists[idx].xt) lists.splice(idx, 1);
-    if (tvItems.length) lists.push({ name: 'Xtream · TV (' + tvItems.length + ')', items: tvItems, xt: true });
-    if (vodItems.length) lists.push({ name: 'Xtream · Películas (' + vodItems.length + ')', items: vodItems, xt: true });
-    load(lists.length - 1);
-    account.close();
+    if (!tvItems.length) throw Error('empty');
+    if (listIndex >= 0) {
+      load(listIndex);
+      fetch('http://127.0.0.1:37371/cache', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lists[listIndex])
+      }).catch(() => {});
+    }
   } catch (err) {
-    issue.textContent = err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'No se pudo conectar al servidor.');
+    if (account.open) {
+      issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'Error al descargar canales.');
+    }
   } finally {
     clearTimeout(timer);
     connect.disabled = false;
   }
 };
 
-// 5. Extensiones de reproducción (.ts, túnel y VLC) protegidas en try/catch
+// Importador M3U extendido (#EXTVLCOPT + #KODIPROP)
+function parseExtendedM3U(text, baseUrl, listName){
+  const items = [];
+  const lines = String(text || '').split(/\r?\n/);
+  let meta = { name:'', group:listName || 'Canales', logo:'', ua:'', ref:'', org:'', drmKey:'' };
+  for (let raw of lines){
+    const l = raw.trim();
+    if (!l) continue;
+    if (l.startsWith('#EXTINF:')){
+      const comma = l.indexOf(',');
+      meta.name = comma >= 0 ? l.slice(comma + 1).trim() : 'Canal';
+      const grp = l.match(/group-title="([^"]*)"/i);
+      const lg = l.match(/tvg-logo="([^"]*)"/i);
+      if (grp && grp[1]) meta.group = grp[1].trim();
+      if (lg && lg[1]) meta.logo = lg[1].trim();
+    } else if (l.startsWith('#EXTVLCOPT:')){
+      const opt = l.slice(11).trim();
+      if (/^http-user-agent=/i.test(opt)) meta.ua = opt.slice(16).trim();
+      else if (/^http-referrer=/i.test(opt)) meta.ref = opt.slice(14).trim();
+      else if (/^http-origin=/i.test(opt)) meta.org = opt.slice(12).trim();
+    } else if (l.startsWith('#KODIPROP:')){
+      const prop = l.slice(10).trim();
+      if (/^inputstream\.adaptive\.license_key=/i.test(prop)) meta.drmKey = prop.split('=')[1]?.trim() || '';
+    } else if (!l.startsWith('#')){
+      try {
+        const absUrl = baseUrl ? new URL(l, baseUrl).href : new URL(l).href;
+        items.push({
+          name: meta.name || ('Canal ' + (items.length + 1)),
+          i: items.length,
+          group: meta.group || listName || 'Canales',
+          logo: meta.logo || '',
+          url: absUrl,
+          hls: /\.m3u8/i.test(absUrl),
+          mpd: /\.mpd/i.test(absUrl),
+          ua: meta.ua,
+          ref: meta.ref,
+          org: meta.org,
+          drmKey: meta.drmKey
+        });
+      } catch {}
+      meta = { name:'', group:listName || 'Canales', logo:'', ua:'', ref:'', org:'', drmKey:'' };
+    }
+  }
+  return items.length ? items : parse(text, baseUrl, listName);
+}
+
+id('importForm').onsubmit = async e => {
+  e.preventDefault();
+  let f = id('file').files[0], url = id('url').value.trim(), name = id('listName').value.trim() || f?.name || 'Lista ' + lists.length;
+  id('submitList').disabled = true;
+  id('error').textContent = 'Descargando canales…';
+  try {
+    let s;
+    if (f){ url = ''; s = await f.text(); }
+    else {
+      if (!/^https?:\/\//i.test(url)) throw Error('Introduce una URL http:// o https:// válida.');
+      const r = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      s = await r.text();
+    }
+    if (!s || s.trim().length < 10) throw Error('El servidor devolvió una respuesta vacía.');
+    const parsedItems = parseExtendedM3U(s, url, name);
+    if (!parsedItems.length) throw Error('No se encontraron canales válidos.');
+    let a = { name, items: parsedItems };
+    lists.push(a); state.lists.push(a); save(); load(lists.length - 1);
+    id('importer').close(); e.target.reset();
+  } catch (err) {
+    id('error').textContent = err.message || 'No se pudo descargar la lista.';
+  } finally {
+    id('submitList').disabled = false;
+  }
+};
+
+// Ajustes avanzados (Proxy HTTP, User-Agent y Referer) + Reproductor Híbrido (Shaka MPD + MPEG-TS + HLS) + Botón VLC
 try {
+  const editForm = id('edit'), resetBtn = id('reset');
+  if (editForm && resetBtn && !id('proxyInput')){
+    const box = document.createElement('div');
+    box.style.cssText = 'display:grid;gap:8px;margin-top:4px';
+    box.innerHTML = `
+      <label style="font-size:13px;color:var(--muted)">Proxy HTTP (si tu ISP bloquea)<input id="proxyInput" placeholder="http://ip:puerto" style="width:100%;margin-top:4px"></label>
+      <label style="font-size:13px;color:var(--muted)">User-Agent (opcional)<input id="uaInput" placeholder="Lavf/60.16.100" style="width:100%;margin-top:4px"></label>
+      <label style="font-size:13px;color:var(--muted)">Referer global (opcional)<input id="refInput" placeholder="https://ejemplo.com/" style="width:100%;margin-top:4px"></label>
+    `;
+    editForm.insertBefore(box, resetBtn.previousElementSibling);
+    const origSettingsClick = id('settings').onclick;
+    id('settings').onclick = () => {
+      origSettingsClick();
+      id('proxyInput').value = state.proxy || '';
+      id('uaInput').value = state.ua || '';
+      id('refInput').value = state.ref || '';
+    };
+    const origEditSubmit = editForm.onsubmit;
+    editForm.onsubmit = async e => {
+      state.proxy = id('proxyInput').value.trim();
+      state.ua = id('uaInput').value.trim();
+      state.ref = id('refInput').value.trim();
+      await origEditSubmit(e);
+    };
+  }
+
   const bar = document.querySelector('.bar'), fullBtn = id('full');
   if (bar && fullBtn && !id('vlcBtn')) {
     const btn = document.createElement('button');
     btn.id = 'vlcBtn'; btn.className = 'push'; btn.textContent = 'VLC';
     btn.style.cssText = 'font-size:12px;font-weight:800;padding:6px 10px;border:1px solid #ffffff33';
     fullBtn.classList.remove('push');
-    btn.onclick = () => { if (current?.url && window.ivoryNative) window.ivoryNative.openVlc(current.url); };
+    btn.onclick = () => {
+      if (current?.url && window.ivoryNative) window.ivoryNative.openVlc(current.url);
+      else if (current?.url) window.open(current.url, '_blank');
+    };
     bar.insertBefore(btn, fullBtn);
   }
-  const s1 = document.createElement('script'); s1.src = 'mpegts.min.js'; document.head.appendChild(s1);
+
   let mts = null;
-  const prevChoose = choose;
-  choose = function(c, start){ if (mts){ try{ mts.destroy(); }catch{} mts = null; } prevChoose(c, start); };
-  const prevToggle = toggle;
-  toggle = function(){
-    if (!current?.url || playing) return prevToggle();
-    const uPlay = 'http://127.0.0.1:37371/p?u=' + encodeURIComponent(current.url);
-    const isTs = /\.ts(\?|$)/i.test(current.url) || (!/\.m3u8/i.test(current.url) && /\/live\//i.test(current.url));
-    if (isTs && window.mpegts && mpegts.getFeatureList().mseLivePlayback){
-      remember(); id('message').textContent = 'Sintonizando flujo TS…'; status(true);
-      if (mts){ try{ mts.destroy(); }catch{} mts = null; }
-      const m = mts = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: uPlay });
-      m.on(mpegts.Events.ERROR, () => { if (m === mts){ m.dead = true; fail(); } });
-      m.attachMediaElement(v); m.load();
-      v.play().catch(e => { if (e.name !== 'AbortError') fail(); });
-      return;
+  function stopMts(){
+    if (mts){ try{ mts.pause(); mts.unload(); mts.detachMediaElement(); mts.destroy(); }catch{} mts = null; }
+  }
+
+  // Interceptar v.src a nivel nativo para que cualquier canal pase por el túnel + mpegts.js
+  const srcDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+  Object.defineProperty(v, 'src', {
+    get(){ return srcDesc.get.call(this); },
+    set(rawUrl){
+      stopMts();
+      if (!rawUrl || rawUrl.startsWith('blob:') || rawUrl.startsWith('http://127.0.0.1:37371')) {
+        return srcDesc.set.call(this, rawUrl);
+      }
+      const px = state.proxy ? '&px=' + encodeURIComponent(state.proxy) : '';
+      const ua = (current?.ua || state.ua) ? '&ua=' + encodeURIComponent(current?.ua || state.ua) : '';
+      const ref = (current?.ref || state.ref) ? '&ref=' + encodeURIComponent(current?.ref || state.ref) : '';
+      const uPlay = 'http://127.0.0.1:37371/p?u=' + encodeURIComponent(rawUrl) + px + ua + ref;
+      const isTs = /\.ts(\?|$)/i.test(rawUrl) || (!/\.m3u8/i.test(rawUrl) && /\/live\//i.test(rawUrl));
+
+      if (isTs && window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
+        id('message').textContent = 'Sintonizando canal…';
+        status(true);
+        const m = mts = mpegts.createPlayer(
+          { type: 'mpegts', isLive: true, url: uPlay },
+          { enableWorker: false, liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 3.5, liveBufferLatencyMinRemain: 0.8 }
+        );
+        m.on(mpegts.Events.ERROR, () => { if (m === mts) { stopMts(); fail(); } });
+        m.attachMediaElement(v);
+        m.load();
+        v.play().catch(e => { if (e.name !== 'AbortError') fail(); });
+        return;
+      }
+      return srcDesc.set.call(this, uPlay);
     }
-    const realUrl = current.url;
-    current.url = uPlay;
-    try { prevToggle(); } finally { current.url = realUrl; }
-  };
+  });
 } catch (e) { console.error(e); }
 
 let promptInstall;
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); promptInstall = event; });
 id('install').onclick = async () => { if (promptInstall){ await promptInstall.prompt(); promptInstall = null; } else id('help').showModal(); };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 load(lists.length - 1);

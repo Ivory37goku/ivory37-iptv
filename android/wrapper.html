@@ -28,10 +28,11 @@
           fetch(REMOTE_BASE + "extra.js?t=" + ts, { cache: "no-store" })
         ]);
         if (!htmlRes.ok || !extraRes.ok) throw new Error("Error descargando desde GitHub");
-        const html = await htmlRes.text();
-        const css = cssRes.ok ? await cssRes.text() : "";
-        const extra = await extraRes.text();
-        return { html, css, extra };
+        return {
+          html: await htmlRes.text(),
+          css: cssRes.ok ? await cssRes.text() : "",
+          extra: await extraRes.text()
+        };
       }
 
       function mountApp(bundle) {
@@ -41,10 +42,7 @@
           .replace('<script src="mpegts.min.js"></script>', '<script src="file:///android_asset/mpegts.min.js"></script>')
           .replace('<link rel="stylesheet" href="style.css">', `<style>${bundle.css}</style>`)
           .replace('<script src="extra.js"></script>', `<script>${bundle.extra.replace(/<\/script/gi, "<\\/script")}<\/script>`);
-
-        document.open();
-        document.write(doc);
-        document.close();
+        document.open(); document.write(doc); document.close();
       }
 
       try {
@@ -53,12 +51,8 @@
         mountApp(fresh);
       } catch (err) {
         const saved = localStorage.getItem(CACHE_KEY);
-        if (saved) {
-          mountApp(JSON.parse(saved));
-        } else {
-          document.getElementById("boot").innerHTML =
-            "<p>No se pudo conectar con GitHub.<br><small>" + err.message + "</small></p>";
-        }
+        if (saved) mountApp(JSON.parse(saved));
+        else document.getElementById("boot").innerHTML = "<p>No se pudo conectar con GitHub.<br><small>" + err.message + "</small></p>";
       }
     })();
   </script>
