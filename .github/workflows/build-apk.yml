@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código del repositorio
+      - name: Descargar codigo del repositorio
         uses: actions/checkout@v4
 
       - name: Configurar Java 17
@@ -18,42 +18,32 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar recursos y compilar APK
+      - name: Compilar y firmar APK con aapt2
         run: |
           cd android
-          mkdir -p build/classes build/dex dist assets
-          
-          # Copiar archivos web locales al paquete
+          mkdir -p build/classes build/dex build/res dist assets
           cp wrapper.html assets/index.html
           cp ../docs/hls.min.js assets/hls.min.js
           cp ../mpegts.min.js assets/mpegts.min.js
 
-          # Localizar herramientas preinstaladas en el servidor de GitHub
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           PLATFORM_JAR=$(ls $ANDROID_HOME/platforms/android-*/android.jar | sort -V | tail -n 1)
 
-          # 1. Compilar código Java
           javac --release 11 -cp "$PLATFORM_JAR" -d build/classes Player.java
-
-          # 2. Convertir a formato DEX
           "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --output build/dex build/classes/com/ivory37/iptv/*.class
 
-          # 3. Empaquetar recursos y manifiesto
-          if [ -d "res" ]; then
-            "$BUILD_TOOLS/aapt" package -f -M AndroidManifest.xml -I "$PLATFORM_JAR" -S res -A assets -F build/unsigned.apk
+          if [ -d "res" ] && [ "$(ls -A res)" ]; then
+            "$BUILD_TOOLS/aapt2" compile --dir res -o build/res/res.zip
+            "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets build/res/res.zip
           else
-            "$BUILD_TOOLS/aapt" package -f -M AndroidManifest.xml -I "$PLATFORM_JAR" -A assets -F build/unsigned.apk
+            "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets
           fi
 
-          # 4. Inyectar código DEX en el APK
           cd build/dex
-          "$BUILD_TOOLS/aapt" add ../unsigned.apk classes.dex
+          zip -j ../unsigned.apk classes.dex
           cd ../..
 
-          # 5. Alinear el paquete
           "$BUILD_TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-
-          # 6. Generar firma y firmar el APK final
           keytool -genkeypair -v -keystore ivory37.keystore -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 -storepass ivory37pass -keypass ivory37pass -dname "CN=Ivory37, O=Ivory37, C=ES"
           "$BUILD_TOOLS/apksigner" sign --ks ivory37.keystore --ks-pass pass:ivory37pass --key-pass pass:ivory37pass --out dist/Ivory37-IPTV.apk build/aligned.apk
 
