@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ivory37 IPTV</title>
+  <style>
+    body{margin:0;background:#0a0c12;color:#f6f7fc;font:600 15px sans-serif;display:grid;place-items:center;height:100vh;text-align:center}
+    .spin{width:38px;height:38px;border:3px solid #272b37;border-top-color:#ff793d;border-radius:50%;animation:s .8s linear infinite;margin:0 auto 14px}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="boot">
+    <div class="spin"></div>
+    <div>Cargando Ivory37 IPTV…</div>
+  </div>
+  <script>
+    (async () => {
+      const REMOTE_BASE = "https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/docs/";
+      const CACHE_KEY = "ivory37_remote_bundle_v1";
+
+      async function fetchRemoteApp() {
+        const ts = Date.now();
+        const [htmlRes, cssRes, extraRes] = await Promise.all([
+          fetch(REMOTE_BASE + "index.html?t=" + ts, { cache: "no-store" }),
+          fetch(REMOTE_BASE + "style.css?t=" + ts, { cache: "no-store" }),
+          fetch(REMOTE_BASE + "extra.js?t=" + ts, { cache: "no-store" })
+        ]);
+        if (!htmlRes.ok || !extraRes.ok) throw new Error("Error descargando desde GitHub");
+        const html = await htmlRes.text();
+        const css = cssRes.ok ? await cssRes.text() : "";
+        const extra = await extraRes.text();
+        return { html, css, extra };
+      }
+
+      function mountApp(bundle) {
+        let doc = bundle.html
+          .replace("<head>", `<head><base href="${REMOTE_BASE}">`)
+          .replace('<script src="hls.min.js"></script>', '<script src="file:///android_asset/hls.min.js"></script>')
+          .replace('<script src="mpegts.min.js"></script>', '<script src="file:///android_asset/mpegts.min.js"></script>')
+          .replace('<link rel="stylesheet" href="style.css">', `<style>${bundle.css}</style>`)
+          .replace('<script src="extra.js"></script>', `<script>${bundle.extra.replace(/<\/script/gi, "<\\/script")}<\/script>`);
+
+        document.open();
+        document.write(doc);
+        document.close();
+      }
+
+      try {
+        const fresh = await fetchRemoteApp();
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch {}
+        mountApp(fresh);
+      } catch (err) {
+        const saved = localStorage.getItem(CACHE_KEY);
+        if (saved) {
+          mountApp(JSON.parse(saved));
+        } else {
+          document.getElementById("boot").innerHTML =
+            "<p>No se pudo conectar con GitHub.<br><small>" + err.message + "</small></p>";
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
