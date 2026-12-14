@@ -32,12 +32,8 @@ jobs:
           javac --release 11 -cp "$PLATFORM_JAR" -d build/classes Player.java
           "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --output build/dex build/classes/com/ivory37/iptv/*.class
 
-          if [ -d "res" ] && [ "$(ls -A res)" ]; then
-            "$BUILD_TOOLS/aapt2" compile --dir res -o build/res/res.zip
-            "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets build/res/res.zip
-          else
-            "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets
-          fi
+          "$BUILD_TOOLS/aapt2" compile --dir res -o build/res/res.zip
+          "$BUILD_TOOLS/aapt2" link -o build/unsigned.apk -I "$PLATFORM_JAR" --manifest AndroidManifest.xml -A assets build/res/res.zip
 
           cd build/dex
           zip -j ../unsigned.apk classes.dex
