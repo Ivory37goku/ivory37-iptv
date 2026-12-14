@@ -43,7 +43,9 @@ jobs:
           cd ../..
 
           "$BUILD_TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
-          keytool -genkeypair -v -keystore ivory37.keystore -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 -storepass ivory37pass -keypass ivory37pass -dname "CN=Ivory37, O=Ivory37, C=ES"
+          if [ ! -f ivory37.keystore ]; then
+            keytool -genkeypair -v -keystore ivory37.keystore -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 -storepass ivory37pass -keypass ivory37pass -dname "CN=Ivory37, O=Ivory37, C=ES"
+          fi
           "$BUILD_TOOLS/apksigner" sign --ks ivory37.keystore --ks-pass pass:ivory37pass --key-pass pass:ivory37pass --out dist/Ivory37-IPTV.apk build/aligned.apk
 
       - name: Subir APK listo para descargar
