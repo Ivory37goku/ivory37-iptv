@@ -1,0 +1,52 @@
+{
+  "name": "ivory37-iptv",
+  "version": "1.0.1",
+  "description": "Ivory37 IPTV · Aplicación de escritorio",
+  "author": {
+    "name": "IVORY37",
+    "email": "188517781+Ivory37goku@users.noreply.github.com"
+  },
+  "private": true,
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0",
+    "pe-library": "0.4.1",
+    "resedit": "1.7.2"
+  },
+  "build": {
+    "appId": "com.ivory37.iptv",
+    "productName": "Ivory37 IPTV",
+    "files": [
+      "main.cjs",
+      "ui/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "artifactName": "ivory37-iptv-${version}-x64.${ext}",
+    "win": {
+      "target": "nsis",
+      "icon": "ui/512.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "icon": "ui/512.png",
+      "category": "Utility",
+      "maintainer": "Ivory37 <188517781+Ivory37goku@users.noreply.github.com>"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "homepage": "https://github.com/Ivory37goku/ivory37-iptv",
+  "scripts": {
+    "start": "node prepare.cjs && electron ."
+  }
+}

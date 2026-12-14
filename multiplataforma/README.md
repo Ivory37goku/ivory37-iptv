@@ -1,11 +1,5 @@
-# Compilar los paquetes portátiles
+# Aplicación de escritorio
 
-Desde la raíz del proyecto en Linux, instala Python 3, Go 1.24, nFPM 2.41 y squashfs-tools. Define APPIMAGE_RUNTIME con la ruta al runtime oficial AppImage tipo 2 para x86-64.
+La carpeta `app` contiene la aplicación Electron. Con Node 24, ejecuta `npm ci` en esa carpeta y, si existe, `node prepare.cjs`. Abre la aplicación con `npx electron .`. El paquete carga sus recursos incluidos mediante un protocolo local y conserva el aislamiento del proceso de interfaz.
 
-```sh
-python3 multiplataforma/pack.py ivory37-iptv "Ivory37 Iptv" 1.0.0 47371 docs docs/512.png descargas
-```
-
-El ejecutable incorpora los archivos de interfaz y solo atiende peticiones locales de lectura. El navegador conserva los datos de este origen. Si el puerto está ocupado por un programa distinto, el lanzador se cierra. El servicio finaliza tras diez minutos sin actividad de la página.
-
-La edición Python de Windows se compila por separado con el proyecto nativo. Los paquetes de Android usan sus respectivos flujos de firma. Mantén todas las claves fuera del repositorio.
+El flujo de publicación prueba la ventana antes de construir el instalador NSIS para Windows y los paquetes DEB, RPM y AppImage. En Python, Windows mantiene su lanzador nativo. El flujo valida las sumas de los cinco formatos antes de publicar la versión estable.
