@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = "Stop"
-Set-Location "C:\Users\IVORY37\Documents\GitHub\ivory37-iptv"
+Set-Location (Split-Path $PSScriptRoot -Parent)
 
 $sdk = $env:ANDROID_HOME
 if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
@@ -24,9 +24,9 @@ $stage = Join-Path $env:TEMP ("ivory37-apk-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path "$stage\classes", "$stage\dex", "$stage\res\drawable", "$stage\assets" | Out-Null
 
 try {
-    Copy-Item "docs\192.png" "$stage\res\drawable\iptv.png"
-    Copy-Item "android\wrapper.html" "$stage\assets\index.html"
-    Copy-Item "hls.min.js", "mpegts.min.js" "$stage\assets\"
+    Copy-Item "docs\512.png" "$stage\res\drawable\iptv.png"
+    Copy-Item "docs\*" "$stage\assets\"
+    Add-Content "$stage\assets\style.css" "#install{display:none!important}"
 
     if ($env:ECJ_JAR -and (Test-Path $env:ECJ_JAR)) {
         java -jar $env:ECJ_JAR -8 -proc:none -encoding UTF-8 -classpath $androidJar -d "$stage\classes" "android\Player.java"
@@ -43,7 +43,7 @@ try {
     Pop-Location
 
     & "$buildTools\zipalign.exe" -f -p 4 "$stage\base.apk" "$stage\aligned.apk"
-    $outApk = "Ivory37-IPTV-1.0.0.apk"
+    $outApk = "descargas\Ivory37-IPTV-1.0.2.apk"
     & "$buildTools\apksigner.bat" sign --ks $ksFile --ks-pass "file:$passFile" --out $outApk "$stage\aligned.apk"
     Write-Host "`nAPK con Wrapper dinámico generado con éxito: $outApk" -ForegroundColor Green
 }

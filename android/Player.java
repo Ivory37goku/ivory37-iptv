@@ -1,4 +1,8 @@
 package com.ivory37.iptv;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.regex.*;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -28,15 +32,16 @@ public class Player extends Activity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString("Dalvik/2.1.0 (Linux; U; Android 13; Pixel 7 Build/TQ3A.230901.001)");
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
+                if(!r.getUrl().toString().startsWith(ORIGIN))return null;
+                try{return route(r);}catch(Exception e){
+                    return new WebResourceResponse("text/plain","UTF-8",502,"Error",null,new ByteArrayInputStream(new byte[0]));
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return r.isForMainFrame(); }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -54,7 +59,73 @@ public class Player extends Activity {
             }
             @Override public void onHideCustomView() { exitVideo(); }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(ORIGIN+"index.html");
+    }
+    private static final String ORIGIN="https://appassets.androidplatform.net/";
+    private static String link(URL base,String ref,Uri uri)throws Exception{
+        return uri.buildUpon().clearQuery().appendQueryParameter("u",new URL(base,ref).toString())
+          .appendQueryParameter("ua",uri.getQueryParameter("ua")).appendQueryParameter("ref",uri.getQueryParameter("ref"))
+          .appendQueryParameter("px",uri.getQueryParameter("px")).appendQueryParameter("org",uri.getQueryParameter("org")).build().toString();
+    }
+    private WebResourceResponse route(WebResourceRequest request)throws Exception{
+        Uri uri=request.getUrl();
+        String name=uri.getPath().substring(1);
+        if(!name.equals("api")&&!name.equals("p")){
+            if(!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))throw new IOException();
+            String mime=URLConnection.guessContentTypeFromName(name);
+            if(name.endsWith(".js"))mime="application/javascript";
+            if(name.endsWith(".css"))mime="text/css";
+            return new WebResourceResponse(mime==null?"application/octet-stream":mime,"UTF-8",getAssets().open(name));
+        }
+        URL url=new URL(uri.getQueryParameter("u"));
+        for(int i=0;i<9;i++){
+            if(!url.getProtocol().matches("https?"))throw new IOException();
+            String px=uri.getQueryParameter("px");
+            Proxy proxy=Proxy.NO_PROXY;
+            if(px!=null&&px.startsWith("http://")&&url.getProtocol().equals("http")){
+                URL server=new URL(px);
+                proxy=new Proxy(Proxy.Type.HTTP,new InetSocketAddress(server.getHost(),server.getPort()<0?80:server.getPort()));
+            }
+            HttpURLConnection conn=(HttpURLConnection)url.openConnection(proxy);
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);conn.setReadTimeout(45000);
+            conn.setRequestProperty("Accept-Encoding","identity");
+            String[] params={"ua","ref","org"},keys={"User-Agent","Referer","Origin"};
+            for(int j=0;j<3;j++){
+                String val=uri.getQueryParameter(params[j]);
+                if(val!=null&&!val.isEmpty())conn.setRequestProperty(keys[j],val);
+            }
+            String range=request.getRequestHeaders().get("Range");
+            if(range!=null)conn.setRequestProperty("Range",range);
+            int code=conn.getResponseCode();
+            if(code>=300&&code<400){
+                url=new URL(url,conn.getHeaderField("Location"));conn.disconnect();continue;
+            }
+            InputStream data=code>=400?conn.getErrorStream():conn.getInputStream();
+            String mime=conn.getContentType()==null?"application/octet-stream":conn.getContentType().split(";")[0];
+            Map<String,String> headers=new HashMap<>();
+            if(name.equals("p")&&code==200&&(mime.toLowerCase().contains("mpegurl")||url.getPath().toLowerCase().endsWith(".m3u8"))){
+                StringBuilder body=new StringBuilder();
+                try(BufferedReader in=new BufferedReader(new InputStreamReader(data,"UTF-8"))){
+                    String line;
+                    Pattern pattern=Pattern.compile("URI=\"([^\"]+)\"");
+                    while((line=in.readLine())!=null){
+                        line=line.trim();
+                        if(line.startsWith("#")){
+                            Matcher match=pattern.matcher(line);
+                            StringBuffer out=new StringBuffer();
+                            while(match.find())match.appendReplacement(out,Matcher.quoteReplacement("URI=\""+link(url,match.group(1),uri)+"\""));
+                            line=match.appendTail(out).toString();
+                        }else if(!line.isEmpty())line=link(url,line,uri);
+                        body.append(line).append('\n');
+                    }
+                }
+                data=new ByteArrayInputStream(body.toString().getBytes("UTF-8"));mime="application/vnd.apple.mpegurl";
+            }else for(String k:new String[]{"Content-Length","Content-Range","Accept-Ranges"})
+                if(conn.getHeaderField(k)!=null)headers.put(k,conn.getHeaderField(k));
+            return new WebResourceResponse(mime,null,code,code<400?"OK":"Error",headers,data);
+        }
+        throw new IOException();
     }
     private void exitVideo() {
         if (video == null) return;

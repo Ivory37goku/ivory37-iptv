@@ -1,32 +1,27 @@
-(function(){
-  const rawFetch = window.fetch.bind(window);
-  window.fetch = function(resource, init){
-    const urlStr = typeof resource === 'string' ? resource : (resource && resource.url);
-    if (urlStr && /^https?:\/\//i.test(urlStr) && !urlStr.startsWith('http://127.0.0.1:37371')) {
-      const px = (typeof state !== 'undefined' && state.proxy) ? '&px=' + encodeURIComponent(state.proxy) : '';
-      const ua = (typeof state !== 'undefined' && state.ua) ? '&ua=' + encodeURIComponent(state.ua) : '';
-      const tunnelUrl = 'http://127.0.0.1:37371/api?u=' + encodeURIComponent(urlStr) + px + ua;
-      return rawFetch(tunnelUrl, { cache: 'no-store', signal: init && init.signal }).then(async res => {
-        if (!res.ok) {
-          const errTxt = await res.text().catch(() => '');
-          throw new Error(errTxt || ('Error túnel HTTP ' + res.status));
-        }
-        return res;
-      });
-    }
-    return rawFetch(resource, init);
+const rawFetch=window.fetch.bind(window);
+if(nativeApp)window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+function channelCache(value){
+ return new Promise((resolve,reject)=>{
+  const db=indexedDB.open('ivory-channels',1);
+  db.onupgradeneeded=()=>db.result.createObjectStore('lists');
+  db.onerror=()=>reject(db.error);
+  db.onsuccess=()=>{
+   const tx=db.result.transaction('lists',value?'readwrite':'readonly');
+   const store=tx.objectStore('lists');
+   const req=value?store.put(value,'last'):store.get('last');
+   tx.oncomplete=()=>{db.result.close();resolve(req.result)};
+   tx.onabort=()=>reject(tx.error);
   };
-})();
-
+ });
+}
 const origSave = save;
 save = function(){ try { origSave(); } catch(e) {} };
 
 // Restaurar caché desde disco al arrancar (0 segundos de espera)
 (async function restoreDiskCache(){
   try {
-    const r = await fetch('http://127.0.0.1:37371/cache', { cache: 'no-store' });
-    if (r.ok) {
-      const cachedList = await r.json();
+    if(nativeApp){
+      const cachedList=await channelCache();
       if (cachedList && Array.isArray(cachedList.items) && cachedList.items.length) {
         for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
         lists.push(cachedList);
@@ -86,7 +81,7 @@ id('login').onsubmit = async e => {
   let base;
   try {
     let rawHost = host.value.trim();
-    if (!/^https?:\/\//i.test(rawHost)) rawHost = 'http://' + rawHost;
+    if (!/^https?:\/\//i.test(rawHost)) rawHost = 'https://' + rawHost;
     base = new URL(rawHost);
     if ((base.protocol !== 'https:' && base.protocol !== 'http:') || base.username || base.password || base.search || base.hash || /\.php/i.test(base.pathname)) throw Error();
   } catch {
@@ -122,6 +117,7 @@ id('login').onsubmit = async e => {
     if (info.status && info.status.toLowerCase() !== 'active') throw Error('Cuenta inactiva (' + info.status + ')');
 
     const cats = Array.isArray(rawCats) ? rawCats : [];
+    if(!cats.length)cats.push({category_name:"TV General"});
     const sortedCats = [...cats].sort((a, b) => {
       const an = String(a.category_name || '').toLowerCase();
       const bn = String(b.category_name || '').toLowerCase();
@@ -141,7 +137,7 @@ id('login').onsubmit = async e => {
         issue.textContent = `Cargando canales (${Math.min(i + BATCH_SIZE, sortedCats.length)}/${sortedCats.length} · ${tvItems.length} listos)…`;
       }
       const results = await Promise.all(
-        batch.map(cat => api({ action: 'get_live_streams', category_id: String(cat.category_id) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
+        batch.map(cat => api({ action: 'get_live_streams', ...(cat.category_id==null?{}:{category_id:String(cat.category_id)}) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
       );
 
       for (const { cat, s } of results) {
@@ -165,7 +161,8 @@ id('login').onsubmit = async e => {
         for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
         lists.push({ name: 'Xtream · TV (' + tvItems.length + '+)', items: tvItems, xt: true });
         listIndex = lists.length - 1;
-        load(listIndex);
+        lists[listIndex].name="Xtream · TV ("+tvItems.length+")"; load(listIndex);
+        pending=null;
         account.close();
       } else if (listIndex >= 0 && lists[listIndex]) {
         lists[listIndex].name = 'Xtream · TV (' + tvItems.length + ')';
@@ -175,12 +172,8 @@ id('login').onsubmit = async e => {
 
     if (!tvItems.length) throw Error('empty');
     if (listIndex >= 0) {
-      load(listIndex);
-      fetch('http://127.0.0.1:37371/cache', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(lists[listIndex])
-      }).catch(() => {});
+      lists[listIndex].name="Xtream · TV ("+tvItems.length+")"; load(listIndex);
+      if(nativeApp)channelCache(lists[listIndex]).catch(()=>{});
     }
   } catch (err) {
     if (account.open) {
@@ -292,59 +285,10 @@ try {
     };
   }
 
-  const bar = document.querySelector('.bar'), fullBtn = id('full');
-  if (bar && fullBtn && !id('vlcBtn')) {
-    const btn = document.createElement('button');
-    btn.id = 'vlcBtn'; btn.className = 'push'; btn.textContent = 'VLC';
-    btn.style.cssText = 'font-size:12px;font-weight:800;padding:6px 10px;border:1px solid #ffffff33';
-    fullBtn.classList.remove('push');
-    btn.onclick = () => {
-      if (current?.url && window.ivoryNative) window.ivoryNative.openVlc(current.url);
-      else if (current?.url) window.open(current.url, '_blank');
-    };
-    bar.insertBefore(btn, fullBtn);
-  }
-
-  let mts = null;
-  function stopMts(){
-    if (mts){ try{ mts.pause(); mts.unload(); mts.detachMediaElement(); mts.destroy(); }catch{} mts = null; }
-  }
-
-  // Interceptar v.src a nivel nativo para que cualquier canal pase por el túnel + mpegts.js
-  const srcDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
-  Object.defineProperty(v, 'src', {
-    get(){ return srcDesc.get.call(this); },
-    set(rawUrl){
-      stopMts();
-      if (!rawUrl || rawUrl.startsWith('blob:') || rawUrl.startsWith('http://127.0.0.1:37371')) {
-        return srcDesc.set.call(this, rawUrl);
-      }
-      const px = state.proxy ? '&px=' + encodeURIComponent(state.proxy) : '';
-      const ua = (current?.ua || state.ua) ? '&ua=' + encodeURIComponent(current?.ua || state.ua) : '';
-      const ref = (current?.ref || state.ref) ? '&ref=' + encodeURIComponent(current?.ref || state.ref) : '';
-      const uPlay = 'http://127.0.0.1:37371/p?u=' + encodeURIComponent(rawUrl) + px + ua + ref;
-      const isTs = /\.ts(\?|$)/i.test(rawUrl) || (!/\.m3u8/i.test(rawUrl) && /\/live\//i.test(rawUrl));
-
-      if (isTs && window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
-        id('message').textContent = 'Sintonizando canal…';
-        status(true);
-        const m = mts = mpegts.createPlayer(
-          { type: 'mpegts', isLive: true, url: uPlay },
-          { enableWorker: false, liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 3.5, liveBufferLatencyMinRemain: 0.8 }
-        );
-        m.on(mpegts.Events.ERROR, () => { if (m === mts) { stopMts(); fail(); } });
-        m.attachMediaElement(v);
-        m.load();
-        v.play().catch(e => { if (e.name !== 'AbortError') fail(); });
-        return;
-      }
-      return srcDesc.set.call(this, uPlay);
-    }
-  });
 } catch (e) { console.error(e); }
 
 let promptInstall;
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); promptInstall = event; });
 id('install').onclick = async () => { if (promptInstall){ await promptInstall.prompt(); promptInstall = null; } else id('help').showModal(); };
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (!nativeApp && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 load(lists.length - 1);

@@ -1,3 +1,12 @@
+const http=require("node:http")
+const srv=http.createServer((req,res)=>{
+ let u=new URL(req.url,'http://localhost');
+ if(u.pathname==='/index.m3u8')return res.end('#EXTM3U\npart.ts\n');
+ if(u.pathname==='/part.ts')return res.end('segment');
+ const a=u.searchParams.get('action')
+ res.end(JSON.stringify(!a?{user_info:{auth:1,status:'Active'}}:a==='get_live_categories'?Array.from({length:8},(_,i)=>({category_id:i,category_name:'Cat '+i})):[{name:'Test',stream_id:Number(u.searchParams.get('category_id'))+1}]))
+})
+srv.listen(0,'127.0.0.1')
 const {app}=require('electron');
 module.exports=async win=>{
  const test=js=>win.webContents.executeJavaScript(js);
@@ -17,7 +26,13 @@ module.exports=async win=>{
   if(document.querySelector('.channel')){
     document.querySelector('#xtream').click();
     if(!document.querySelector('dialog[open]'))throw Error('login');
-    document.querySelector('dialog[open]').close();
+    const base='http://127.0.0.1:${srv.address().port}';
+    const response=await fetch(px(base+'/index.m3u8'));
+    const sub=(await response.text()).trim().split(String.fromCharCode(10))[1];
+    if(!sub||await (await fetch(sub)).text()!=='segment')throw Error('HLS');
+    host.value=base;pass.value='test';id('user').value='test';
+    await id('login').onsubmit({preventDefault(){}});
+    if(list.items.length!==8||!list.xt)throw Error('Xtream '+id('problem').textContent+' '+list.items.length);
     return 'IPTV';
   }
   document.querySelector('#code').value=document.body.classList.contains('py')?'print(6*7)':'echo $((6*7))';
