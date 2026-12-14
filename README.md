@@ -8,6 +8,16 @@ Reproduce tus listas M3U y M3U8, filtra canales por categoría y guarda los favo
 
 ![Reproductor, buscador y canales de ejemplo](capturas/iptv.jpg)
 
+## Descargas por plataforma · 1.0.0
+
+[APK](https://ivory37goku.github.io/ivory37-iptv/Ivory37-IPTV-1.0.0.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/raw/refs/heads/main/descargas/ivory37-iptv-1.0.0-x64.AppImage) · [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
+
+La edición local de escritorio incluye la interfaz y el reproductor. El proveedor debe permitir HTTPS, CORS y los formatos de vídeo de tu navegador.
+
+En iPhone o iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Linux x86-64, usa DEB para Debian o Ubuntu y RPM para Fedora. Para AppImage, activa el permiso de ejecución y abre el archivo. Los lanzadores portátiles de escritorio abren la aplicación en el navegador predeterminado mediante un servicio local limitado a 127.0.0.1. Necesitan un navegador moderno y, en Linux, xdg-open. Los EXE portátiles no llevan firma Authenticode.
+
+[Sumas SHA-256 de los paquetes de esta carpeta](descargas/SHA256SUMS) · [Catálogo de versiones](descargas/catalogo.json) · [Compilación de escritorio](multiplataforma/README.md)
+
 ## Cómo empezar
 
 | Si tienes… | Pulsa | A continuación |
