@@ -59,7 +59,7 @@ function filter(b){only=b;id('all').classList.toggle('on',!b);id('favorites').cl
 id('all').onclick=()=>filter(false);id('favorites').onclick=()=>filter(true);q.oninput=groups.onchange=()=>{panel.scrollTop=0;render()}
 function load(i){list=lists[i];sel.replaceChildren(...lists.map((a,j)=>new Option(a.name,j)));sel.value=i;id('removeList').hidden=!i;id('removeList').title=list.xt?'Cerrar sesión':'Eliminar lista';id('removeList').innerHTML=icons[list.xt?'log-out':'trash-2'];groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(list.items.map(c=>c.group))].map(g=>new Option(g,g)));current=list.items[0];filter(false);choose(current,false)}
 sel.onchange=()=>load(+sel.value)
-id('removeList').onclick=()=>{if(!confirm(list.xt?'¿Cerrar la sesión de Xtream?':'¿Eliminar esta lista del navegador?'))return;lists.splice(+sel.value,1);state.lists=lists.slice(1).filter(l=>!l.xt);let keep=new Set(lists.flatMap(l=>l.items.map(key)));state.fav=state.fav.filter(k=>keep.has(k));save();load(0)}
+id('removeList').onclick=async()=>{if(!confirm(list.xt?'¿Cerrar la sesión de Xtream?':'¿Eliminar esta lista?'))return;if(list.xt){loadingChannels?.abort();if(nativeApp)await channelCache(null)}lists.splice(+sel.value,1);state.lists=lists.slice(1).filter(l=>!l.xt);let keep=new Set(lists.flatMap(l=>l.items.map(key)));state.fav=state.fav.filter(k=>keep.has(k));save();load(0)}
 function status(b){playing=b;id('big').hidden=b;id('toggle').innerHTML=icons[b?'pause':'play'];id('toggle').title=b?'Pausar':'Reproducir'}
 const ctx=$('canvas').getContext('2d')
 function draw(t){ctx.clearRect(0,0,1280,720);for(let i=1;i<95;i++){ctx.fillStyle='rgba(255,215,146,'+(.45+.4*Math.sin(i+t/900))+')';ctx.beginPath();ctx.arc((i*379+t*(1+i%4)/90)%1280,720-(i*217+t/48)%720+15*Math.sin(i+t/800),1+i%3,0,7);ctx.fill()}frame=requestAnimationFrame(draw)}
@@ -78,8 +78,8 @@ id('big').onclick=id('toggle').onclick=v.onclick=id('art').onclick=toggle
 for(let [k,d] of [['prev',-1],['next',1]])id(k).onclick=()=>{let a=visible.length?visible:list.items;choose(a[(a.indexOf(current)+d+a.length)%a.length],true)}
 v.volume=.8;id('volume').oninput=e=>{v.volume=+e.target.value;v.muted=false};id('mute').onclick=()=>v.muted=!v.muted
 v.onvolumechange=()=>{id('mute').innerHTML=icons[v.muted||!v.volume?'volume-x':'volume-2'];id('mute').title=v.muted?'Activar sonido':'Silenciar'}
-if(!window.ivoryNative)id('vlcBtn').style.display='none';
-id('vlcBtn').onclick=async()=>{if(current?.url&&!(await window.ivoryNative.openVlc(current.url)).ok)id('message').textContent='Instala VLC para usar este botón.'};id('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():id('screen').requestFullscreen?.()||v.webkitEnterFullscreen?.()
+if(!nativeApp)id('vlcBtn').style.display='none';
+id('vlcBtn').onclick=async()=>{if(!current?.url)return;if(!window.ivoryNative){location.href='ivoryvlc://play?u='+encodeURIComponent(current.url);return}if(!(await window.ivoryNative.openVlc(current.url)).ok)id('message').textContent='Instala VLC para usar este botón.'};id('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():id('screen').requestFullscreen?.()||v.webkitEnterFullscreen?.()
 function parse(s,base,name){
 if(/^#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE)/m.test(s)){if(!base)throw Error('Para un flujo HLS introduce la URL del manifiesto.');return [{name,url:base,group:'HLS',i:0,hls:true}]}
 let items=[],meta=''

@@ -42,7 +42,16 @@ public class Player extends Activity {
                     return new WebResourceResponse("text/plain","UTF-8",502,"Error",null,new ByteArrayInputStream(new byte[0]));
                 }
             }
-            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) { return r.isForMainFrame(); }
+            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
+                if(r.isForMainFrame()&&r.hasGesture()&&"ivoryvlc".equals(r.getUrl().getScheme())){
+                    String u=r.getUrl().getQueryParameter("u");
+                    if(u!=null&&u.matches("https?://.+")){
+                        try{startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(u),"video/*").setPackage("org.videolan.vlc"));}
+                        catch(android.content.ActivityNotFoundException ex){android.widget.Toast.makeText(Player.this,"Instala VLC para usar este botón.",android.widget.Toast.LENGTH_SHORT).show();}
+                    }
+                }
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams params) {

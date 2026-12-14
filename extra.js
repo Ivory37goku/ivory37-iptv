@@ -6,9 +6,9 @@ function channelCache(value){
   db.onupgradeneeded=()=>db.result.createObjectStore('lists');
   db.onerror=()=>reject(db.error);
   db.onsuccess=()=>{
-   const tx=db.result.transaction('lists',value?'readwrite':'readonly');
+   const tx=db.result.transaction('lists',value!==undefined?'readwrite':'readonly');
    const store=tx.objectStore('lists');
-   const req=value?store.put(value,'last'):store.get('last');
+   const req=value===null?store.delete('last'):value?store.put(value,'last'):store.get('last');
    tx.oncomplete=()=>{db.result.close();resolve(req.result)};
    tx.onabort=()=>reject(tx.error);
   };
@@ -33,7 +33,7 @@ save = function(){ try { origSave(); } catch(e) {} };
 
 // Registrar inmediatamente Xtream Codes
 const account = id('account'), pass = id('pass'), host = id('host'), connect = id('connect');
-let pending;
+let pending, loadingChannels;
 function reveal(show){
   pass.type = show ? 'text' : 'password';
   id('reveal').innerHTML = icons[show ? 'eye-off' : 'eye'];
@@ -91,7 +91,7 @@ id('login').onsubmit = async e => {
   }
   if (!user) return;
   const server = base.href.replace(/\/+$/, '');
-  const controller = pending = new AbortController();
+  const controller = loadingChannels = pending = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   connect.disabled = true;
   issue.textContent = 'Conectando…';
@@ -140,6 +140,7 @@ id('login').onsubmit = async e => {
         batch.map(cat => api({ action: 'get_live_streams', ...(cat.category_id==null?{}:{category_id:String(cat.category_id)}) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
       );
 
+      if(controller.signal.aborted)return;
       for (const { cat, s } of results) {
         if (!Array.isArray(s)) continue;
         for (const c of s) {
@@ -173,13 +174,14 @@ id('login').onsubmit = async e => {
     if (!tvItems.length) throw Error('empty');
     if (listIndex >= 0) {
       lists[listIndex].name="Xtream · TV ("+tvItems.length+")"; load(listIndex);
-      if(nativeApp)channelCache(lists[listIndex]).catch(()=>{});
+      if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
     }
   } catch (err) {
     if (account.open) {
       issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'Error al descargar canales.');
     }
   } finally {
+    loadingChannels=null;
     clearTimeout(timer);
     connect.disabled = false;
   }
