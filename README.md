@@ -1,5 +1,7 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
+[Descargar APK para Android](https://ivory37goku.github.io/ivory37-iptv/Ivory37-IPTV-1.0.0.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Para usarlo necesitas tu propia fuente HTTPS compatible con CORS.
+
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
 Reproduce tus listas M3U y M3U8, filtra canales por categoría y guarda los favoritos con el corazón. La pantalla inicial muestra escenas de demostración. Necesitas una fuente propia para ver televisión.
