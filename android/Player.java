@@ -1,4 +1,4 @@
-package com.ivory37.iptv;
+﻿package com.ivory37.iptv;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -7,6 +7,10 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Player extends Activity {
     private WebView web;
@@ -31,6 +35,8 @@ public class Player extends Activity {
         settings.setAllowContentAccess(false);
         settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        settings.setUserAgentString("IPTVSmartersPlayer");
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
@@ -38,16 +44,37 @@ public class Player extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest req){
                 Uri u=req.getUrl();
-                if(!HOST.equals(u.getHost())) return null;
-                String file=u.getPath().substring(1);
-                if(file.isEmpty()) file="index.html";
-                if(file.matches("[a-zA-Z0-9._-]+")&&!file.contains("..")){
-                    String ext=file.substring(file.lastIndexOf('.')+1);
-                    String mime=ext.equals("js")?"application/javascript":MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-                    try{return new WebResourceResponse(mime,"UTF-8",getAssets().open(file));}
-                    catch(IOException ignored){}
+                if(HOST.equals(u.getHost())){
+                    String file=u.getPath().substring(1);
+                    if(file.isEmpty()) file="index.html";
+                    if(file.matches("[a-zA-Z0-9._-]+")&&!file.contains("..")){
+                        String ext=file.substring(file.lastIndexOf('.')+1);
+                        String mime=ext.equals("js")?"application/javascript":MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                        try{return new WebResourceResponse(mime,"UTF-8",getAssets().open(file));}
+                        catch(IOException ignored){}
+                    }
+                    return new WebResourceResponse("text/plain","UTF-8",404,"Missing",java.util.Collections.emptyMap(),null);
                 }
-                return new WebResourceResponse("text/plain","UTF-8",404,"Missing",java.util.Collections.emptyMap(),null);
+                // Proxy transparente para peticiones IPTV externas (inyecta CORS y soporta HTTP :8080)
+                if("GET".equalsIgnoreCase(req.getMethod()) && ("http".equalsIgnoreCase(u.getScheme()) || "https".equalsIgnoreCase(u.getScheme()))){
+                    try{
+                        HttpURLConnection conn=(HttpURLConnection)new URL(u.toString()).openConnection();
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(15000);
+                        conn.setRequestProperty("User-Agent","IPTVSmartersPlayer");
+                        int code=conn.getResponseCode();
+                        if(code>=200 && code<400){
+                            String ct=conn.getContentType();
+                            String mime=(ct!=null && ct.contains(";"))?ct.split(";")[0].trim():(ct!=null?ct:"application/octet-stream");
+                            Map<String,String> cors=new HashMap<>();
+                            cors.put("Access-Control-Allow-Origin","*");
+                            cors.put("Access-Control-Allow-Headers","*");
+                            return new WebResourceResponse(mime,"UTF-8",code,"OK",cors,conn.getInputStream());
+                        }
+                    }catch(Exception ignored){}
+                }
+                return null;
             }
         });
         web.setWebChromeClient(new WebChromeClient(){

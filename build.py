@@ -1,4 +1,4 @@
-import re,base64,pathlib
+﻿import re,base64,pathlib
 def read(p):return pathlib.Path(p).read_text()
 s=read('index.html')
 icons={k:read('node_modules/lucide-static/icons/'+k+'.svg').split('-->')[-1].strip() for k in 'tv heart settings-2 plus list-video play pause volume-2 volume-x maximize search skip-forward skip-back x trash-2 radio mountain waves orbit sunset moon trees history download key-round eye eye-off log-out'.split()}
@@ -8,7 +8,7 @@ from shutil import copyfile
 from PIL import Image
 docs=pathlib.Path('docs')
 docs.mkdir(exist_ok=True)
-for f in ['logo.png','sky.png','name.otf','manrope.woff2','style.css','extra.js','sw.js','manifest.webmanifest','hls.min.js']:
+for f in ['logo.png','sky.png','name.otf','manrope.woff2','style.css','extra.js','sw.js','manifest.webmanifest','hls.min.js','mpegts.min.js']:
  copyfile(f,docs/f)
 for size in [192,512]:
  Image.open('logo.png').resize((size,size),Image.Resampling.LANCZOS).save(docs/f'{size}.png')
@@ -20,3 +20,4 @@ s=s.replace('<script src="hls.min.js"></script>','<script>'+read('hls.min.js').r
 s+='<!--'+('\n'.join(read(p) for p in ['lucide-license.txt','hls-license.txt','manrope-license.txt','noto.txt'])).replace('--','- -')+'-->'
 out=pathlib.Path('../shared/downloads')
 (out if out.exists() else pathlib.Path('.')).joinpath('Ivory37.html').write_text(s)
+
