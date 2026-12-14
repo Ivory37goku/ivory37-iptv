@@ -1,4 +1,4 @@
-﻿package com.ivory37.iptv;
+package com.ivory37.iptv;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
