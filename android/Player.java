@@ -113,6 +113,7 @@ public class Player extends Activity {
             InputStream data=code>=400?conn.getErrorStream():conn.getInputStream();
             String mime=conn.getContentType()==null?"application/octet-stream":conn.getContentType().split(";")[0];
             Map<String,String> headers=new HashMap<>();
+            if(name.equals("api"))headers.put("X-Ivory-Playlist-Url",url.toExternalForm());
             if(name.equals("p")&&code==200&&(mime.toLowerCase().contains("mpegurl")||url.getPath().toLowerCase().endsWith(".m3u8"))){
                 StringBuilder body=new StringBuilder();
                 try(BufferedReader in=new BufferedReader(new InputStreamReader(data,"UTF-8"))){
