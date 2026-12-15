@@ -85,8 +85,19 @@ if(/^#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE)/m.test(s)){if(!base)throw
 let items=[],meta=''
 for(let l of s.split(/\r?\n/)){l=l.trim();if(!l)continue;if(l.startsWith('#EXTINF'))meta=l;else if(!l.startsWith('#')){try{let u=new URL(l,base||undefined);if(/^https?:$/.test(u.protocol))items.push({name:meta.slice(meta.indexOf(',')+1).trim()||'Canal '+(items.length+1),group:meta.match(/group-title="([^"]+)"/i)?.[1]||'General',url:u.href,i:items.length})}catch{}meta=''}}
 if(!items.length)throw Error('No hay canales HTTP o HTTPS válidos.');return items}
+async function fetchPlaylist(url,request=fetch,platform=location){
+ const android=platform.protocol==='https:'&&platform.hostname==='appassets.androidplatform.net';
+ const endpoint=android?'/api?'+new URLSearchParams({u:url}):url;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await request(endpoint,{signal:controller.signal});
+  if(!response.ok)throw Error('Respuesta HTTP '+response.status);
+  const base=android?(response.headers.get('X-Ivory-Playlist-Url')||url):response.url;
+  return {url:base,text:await response.text()};
+ }finally{clearTimeout(timer)}
+}
 id('importer').addEventListener('close',()=>id('importForm').reset());id('add').onclick=()=>{id('error').textContent='';id('importer').showModal()}
 id('importForm').onsubmit=async e=>{e.preventDefault();let f=id('file').files[0],url=id('url').value.trim(),name=id('listName').value.trim()||f?.name||'Lista '+lists.length
-id('submitList').disabled=true;try{let s;if(f){url='';s=await f.text()}else{if(!/^https?:\/\//i.test(url))throw Error('Selecciona un archivo o pega una URL.');let r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Respuesta HTTP '+r.status);url=r.url;s=await r.text()}
-let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err instanceof TypeError?'No se pudo descargar. Revisa CORS o importa un archivo.':err.message}finally{id('submitList').disabled=false}}
+id('submitList').disabled=true;try{let s;if(f){url='';s=await f.text()}else{if(!/^https?:\/\//i.test(url))throw Error('Selecciona un archivo o pega una URL.');let remote=await fetchPlaylist(url);url=remote.url;s=remote.text}
+let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err.name==='AbortError'?'La descarga tardó demasiado.':err instanceof TypeError?'No se pudo descargar. Comprueba el enlace o importa un archivo.':err.message}finally{id('submitList').disabled=false}}
 </script><script src="extra.js"></script></html>
