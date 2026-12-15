@@ -11,13 +11,11 @@ $buildTools = Get-ChildItem "$sdk\build-tools\*" -Directory | Sort-Object Name -
 if (-not $androidJar -or -not $buildTools) { throw "Faltan platforms o build-tools en $sdk." }
 
 $signDir = if ($env:IPTV_SIGNING_DIR) { $env:IPTV_SIGNING_DIR } else { "$env:LOCALAPPDATA\ivory37-signing" }
-New-Item -ItemType Directory -Force -Path $signDir | Out-Null
 $ksFile = "$signDir\iptv.p12"
 $passFile = "$signDir\iptv.pass"
 
-if (-not (Test-Path $ksFile)) {
-    "ivory37pass" | Set-Content $passFile -NoNewline -Encoding ASCII
-    keytool -genkeypair -v -keystore $ksFile -storetype PKCS12 -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 -storepass "ivory37pass" -keypass "ivory37pass" -dname "CN=Ivory37, OU=IPTV, O=Ivory37, L=Madrid, S=Madrid, C=ES"
+if (!(Test-Path $ksFile) -or !(Test-Path $passFile)) {
+    throw 'Falta la firma original de Ivory37 IPTV.'
 }
 
 $stage = Join-Path $env:TEMP ("ivory37-apk-" + [guid]::NewGuid().ToString("N"))
@@ -26,6 +24,7 @@ New-Item -ItemType Directory -Force -Path "$stage\classes", "$stage\dex", "$stag
 try {
     Copy-Item "docs\512.png" "$stage\res\drawable\iptv.png"
     Copy-Item "docs\*" "$stage\assets\"
+    Copy-Item "index.html" "$stage\assets\index.html" -Force
     Add-Content "$stage\assets\style.css" "#install{display:none!important}"
 
     if ($env:ECJ_JAR -and (Test-Path $env:ECJ_JAR)) {
@@ -43,9 +42,16 @@ try {
     Pop-Location
 
     & "$buildTools\zipalign.exe" -f -p 4 "$stage\base.apk" "$stage\aligned.apk"
-    $outApk = "descargas\Ivory37-IPTV-1.0.2.apk"
-    & "$buildTools\apksigner.bat" sign --ks $ksFile --ks-pass "file:$passFile" --out $outApk "$stage\aligned.apk"
-    Write-Host "`nAPK con Wrapper dinámico generado con éxito: $outApk" -ForegroundColor Green
+    $outApk = "descargas\Ivory37-IPTV-1.0.3.apk"
+    $candidate = "$stage\signed.apk"
+    & "$buildTools\apksigner.bat" sign --ks $ksFile --ks-pass "file:$passFile" --out $candidate "$stage\aligned.apk"
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo firmar el APK.' }
+    $signature = & "$buildTools\apksigner.bat" verify --print-certs $candidate
+    if ($LASTEXITCODE -ne 0 -or $signature -notcontains 'Signer #1 certificate SHA-256 digest: 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3') {
+        throw 'El candidato no tiene la firma original de Ivory37 IPTV.'
+    }
+    Move-Item -LiteralPath $candidate -Destination $outApk -Force
+    Write-Host "APK firmado y verificado: $outApk" -ForegroundColor Green
 }
 finally {
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }

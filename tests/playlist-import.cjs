@@ -3,7 +3,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../index.html'),'utf8');
+for(const [name,copy] of [['build.sh','cp index.html "$stage/assets/index.html"'],['build.ps1','Copy-Item "index.html" "$stage\\assets\\index.html" -Force']]){
+ const builder=fs.readFileSync(path.join(__dirname,'../android',name),'utf8');
+ assert.ok(builder.includes(copy),name+' must package the tested index.html');
+}
 const read=(start,end)=>{
  const from=source.indexOf(start),to=source.indexOf(end,from+1);
  assert.ok(from>=0&&to>from);
