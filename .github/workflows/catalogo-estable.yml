@@ -43,7 +43,17 @@ jobs:
         with:
           name: smoke-${{ runner.os }}
           path: app/smoke.log
-          if-no-files-found: ignore
+          if-no-files-found: warn
+      - name: Mostrar diagnóstico si falla la ventana
+        if: failure()
+        shell: bash
+        run: |
+          if test -f app/smoke.log; then
+            while IFS= read -r line; do echo "::error::$line"; done < app/smoke.log
+          else
+            echo '::error::No se generó app/smoke.log'
+            ls -la app
+          fi
       - name: Empaquetar para Linux
         if: runner.os == 'Linux'
         working-directory: app
