@@ -20,6 +20,7 @@ public class Player extends Activity {
     private View video;
     private WebChromeClient.CustomViewCallback closeVideo;
     private ValueCallback<Uri[]> picker;
+    private boolean immersiveVideo;
     private int priorOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private int priorSystemUiVisibility;
 
@@ -30,6 +31,10 @@ public class Player extends Activity {
         frame.addView(web);
         setContentView(frame);
         if (android.os.Build.VERSION.SDK_INT >= 35) frame.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (immersiveVideo) {
+                view.setPadding(0, 0, 0, 0);
+                return insets;
+            }
             android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
@@ -72,6 +77,7 @@ public class Player extends Activity {
                 if (video != null) { cb.onCustomViewHidden(); return; }
                 priorOrientation = getRequestedOrientation();
                 priorSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+                immersiveVideo = true;
                 if (android.os.Build.VERSION.SDK_INT >= 28) {
                     getWindow().getAttributes().layoutInDisplayCutoutMode =
                         android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -240,6 +246,8 @@ public class Player extends Activity {
     private void exitVideo() {
         if (video == null) return;
         frame.removeView(video); video = null; web.setVisibility(View.VISIBLE);
+        immersiveVideo = false;
+        if (android.os.Build.VERSION.SDK_INT >= 35) frame.requestApplyInsets();
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                 android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
