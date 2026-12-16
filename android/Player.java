@@ -72,6 +72,10 @@ public class Player extends Activity {
                 if (video != null) { cb.onCustomViewHidden(); return; }
                 priorOrientation = getRequestedOrientation();
                 priorSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+                if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    getWindow().getAttributes().layoutInDisplayCutoutMode =
+                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                }
                 getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -81,7 +85,12 @@ public class Player extends Activity {
                     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 );
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-                video = view; closeVideo = cb; frame.addView(view, -1, -1); web.setVisibility(View.GONE);
+                video = view; closeVideo = cb;
+                frame.setPadding(0, 0, 0, 0);
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -1, Gravity.TOP | Gravity.LEFT);
+                params.setMargins(0, 0, 0, 0);
+                frame.addView(view, params);
+                web.setVisibility(View.GONE);
             }
             @Override public void onHideCustomView() { exitVideo(); }
         });
@@ -231,6 +240,10 @@ public class Player extends Activity {
     private void exitVideo() {
         if (video == null) return;
         frame.removeView(video); video = null; web.setVisibility(View.VISIBLE);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+        }
         getWindow().getDecorView().setSystemUiVisibility(priorSystemUiVisibility);
         setRequestedOrientation(priorOrientation);
         if (closeVideo != null) { closeVideo.onCustomViewHidden(); closeVideo = null; }
