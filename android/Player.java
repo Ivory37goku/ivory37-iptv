@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
 import android.webkit.*;
-import android.util.Base64;
 import android.widget.FrameLayout;
 import org.json.JSONObject;
 
@@ -25,8 +24,6 @@ public class Player extends Activity {
         super.onCreate(state);
         frame = new FrameLayout(this);
         web = new WebView(this);
-        File[] oldLists=getCacheDir().listFiles((dir,name)->name.startsWith("iptv-list-"));
-        if(oldLists!=null)for(File file:oldLists)file.delete();
         frame.addView(web);
         setContentView(frame);
         if (android.os.Build.VERSION.SDK_INT >= 35) frame.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -78,51 +75,6 @@ public class Player extends Activity {
     }
     private static final String ORIGIN="https://appassets.androidplatform.net/";
     private final class NativeNetwork {
-        @JavascriptInterface public String downloadPlaylist(String rawUrl,String ua,String ref,String org,String proxy) {
-            HttpURLConnection conn=null;File file=null;
-            try {
-                URL url=new URL(rawUrl);
-                if(!url.getProtocol().matches("https?"))throw new IOException("Solo se admiten fuentes HTTP o HTTPS");
-                Proxy route=Proxy.NO_PROXY;
-                if(proxy!=null&&!proxy.isEmpty()&&url.getProtocol().equals("http")){
-                    URL p=new URL(proxy);route=new Proxy(Proxy.Type.HTTP,new InetSocketAddress(p.getHost(),p.getPort()<0?80:p.getPort()));
-                }
-                conn=(HttpURLConnection)url.openConnection(route);conn.setConnectTimeout(15000);conn.setReadTimeout(45000);
-                conn.setRequestProperty("Accept","application/vnd.apple.mpegurl, application/x-mpegURL, audio/mpegurl, */*");
-                conn.setRequestProperty("Accept-Encoding","identity");
-                conn.setRequestProperty("User-Agent",ua==null||ua.isEmpty()?"Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36":ua);
-                if(ref!=null&&!ref.isEmpty())conn.setRequestProperty("Referer",ref);
-                if(org!=null&&!org.isEmpty())conn.setRequestProperty("Origin",org);
-                int code=conn.getResponseCode();
-                JSONObject result=new JSONObject();result.put("status",code);result.put("url",conn.getURL().toString());
-                if(code<200||code>=300){result.put("error","El servidor respondió HTTP "+code);return result.toString();}
-                InputStream stream=conn.getInputStream();
-                if("gzip".equalsIgnoreCase(conn.getHeaderField("Content-Encoding")))stream=new GZIPInputStream(stream);
-                file=File.createTempFile("iptv-list-",".tmp",getCacheDir());
-                long total=0;byte[] buffer=new byte[65536];int count;
-                try(InputStream in=stream;FileOutputStream out=new FileOutputStream(file)){
-                    while((count=in.read(buffer))!=-1){total+=count;if(total>268_435_456L)throw new IOException("La lista supera 256 MB");out.write(buffer,0,count);}
-                }
-                result.put("type",conn.getContentType()==null?"text/plain; charset=utf-8":conn.getContentType());
-                result.put("size",total);result.put("token",file.getName());return result.toString();
-            }catch(Exception error){if(file!=null)file.delete();try{return new JSONObject().put("error",error.getMessage()==null?"No se pudo descargar la lista":error.getMessage()).toString();}catch(Exception ignored){return "{}";}}
-            finally{if(conn!=null)conn.disconnect();}
-        }
-        @JavascriptInterface public String readPlaylist(String token,long offset,int requested) {
-            File file=playlistFile(token);if(file==null||!file.isFile()||offset<0||requested<1)return "";
-            try(RandomAccessFile input=new RandomAccessFile(file,"r")){
-                long remaining=input.length()-offset;if(remaining<=0)return "";
-                int length=(int)Math.min(Math.min((long)requested,262144L),remaining);byte[] bytes=new byte[length];
-                input.seek(offset);int count=input.read(bytes);if(count<=0)return "";
-                return Base64.encodeToString(count==bytes.length?bytes:Arrays.copyOf(bytes,count),Base64.NO_WRAP);
-            }catch(Exception ignored){return "";}
-        }
-        @JavascriptInterface public void releasePlaylist(String token) { File file=playlistFile(token);if(file!=null)file.delete(); }
-        private File playlistFile(String token) {
-            if(token==null||!token.matches("iptv-list-[A-Za-z0-9_-]+[.]tmp"))return null;
-            try{File file=new File(getCacheDir(),token);return file.getCanonicalFile().getParentFile().equals(getCacheDir().getCanonicalFile())?file:null;}
-            catch(IOException ignored){return null;}
-        }
         @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;
             try {

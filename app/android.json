@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.9.apk",
-  "sha256": "e6aab11ed4d4ef0aae45531e44de0240c41dc25c9a436d9de787633cfc5d5e58",
-  "notes": "Detecta HLS incluso en URLs .ts de Xtream y muestra diagnóstico de reproducción bajo el reproductor. Incluye la migración de listas M3U a IndexedDB e importación por bloques hasta 256 MB."
+  "file": "Ivory37-IPTV-1.0.10.apk",
+  "sha256": "c759fe1d65d7efc703360062efa550face673d0675d406a3686a78850e5d1510",
+  "notes": "Xtream Codes es el único método para cargar canales. Incluye diagnóstico de reproducción y detecta HLS incluso en direcciones .ts."
 }
