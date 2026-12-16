@@ -131,7 +131,7 @@ public class Player extends Activity {
                 if("gzip".equalsIgnoreCase(conn.getHeaderField("Content-Encoding")))stream=new GZIPInputStream(stream);
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buffer=new byte[16384];int count;
                 while((count=stream.read(buffer))!=-1){if(bytes.size()+count>12_000_000)throw new IOException("La lista supera 12 MB");bytes.write(buffer,0,count);}
-                JSONObject result=new JSONObject();result.put("status",code);result.put("body",bytes.toString("UTF-8"));
+                JSONObject result=new JSONObject();result.put("status",code);result.put("url",conn.getURL().toString());result.put("body",bytes.toString("UTF-8"));
                 result.put("type",conn.getContentType()==null?"text/plain; charset=utf-8":conn.getContentType());
                 return result.toString();
             } catch(Exception error){try{return new JSONObject().put("error",error.getMessage()==null?"No se pudo contactar con el servidor":error.getMessage()).toString();}catch(Exception ignored){return "{}";}}

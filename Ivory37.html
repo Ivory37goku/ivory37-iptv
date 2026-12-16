@@ -109,14 +109,14 @@ v.onvolumechange=()=>{id('mute').innerHTML=icons[v.muted||!v.volume?'volume-x':'
 if(!nativeApp)id('vlcBtn').style.display='none';
 id('vlcBtn').onclick=async()=>{if(!current?.url)return;if(!window.ivoryNative){location.href='ivoryvlc://play?u='+encodeURIComponent(current.url);return}if(!(await window.ivoryNative.openVlc(current.url)).ok)id('message').textContent='Instala VLC para usar este botón.'};id('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():id('screen').requestFullscreen?.()||v.webkitEnterFullscreen?.()
 function parse(s,base,name){
-if(/^#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE)/m.test(s)){if(!base)throw Error('Para un flujo HLS introduce la URL del manifiesto.');return [{name,url:base,group:'HLS',i:0,hls:true}]}
+if(/^#EXT-X-/m.test(s)){if(!base)throw Error('Para un flujo HLS introduce la URL del manifiesto.');return [{name,url:base,group:'HLS',i:0,hls:true}]}
 let items=[],meta=''
 for(let l of s.split(/\r?\n/)){l=l.trim();if(!l)continue;if(l.startsWith('#EXTINF'))meta=l;else if(!l.startsWith('#')){try{let u=new URL(l,base||undefined);if(/^https?:$/.test(u.protocol))items.push({name:meta.slice(meta.indexOf(',')+1).trim()||'Canal '+(items.length+1),group:meta.match(/group-title="([^"]+)"/i)?.[1]||'General',url:u.href,i:items.length})}catch{}meta=''}}
 if(!items.length)throw Error('No hay canales HTTP o HTTPS válidos.');return items}
 id('importer').addEventListener('close',()=>id('importForm').reset());id('add').onclick=()=>{id('error').textContent='';id('importer').showModal()}
 id('importForm').onsubmit=async e=>{e.preventDefault();let f=id('file').files[0],url=id('url').value.trim(),name=id('listName').value.trim()||f?.name||'Lista '+lists.length
-id('submitList').disabled=true;try{let s;if(f){url='';s=await f.text()}else{if(!/^https?:\/\//i.test(url))throw Error('Selecciona un archivo o pega una URL.');let r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Respuesta HTTP '+r.status);url=r.url;s=await r.text()}
-let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err instanceof TypeError?'No se pudo descargar la lista: '+err.message+'. También puedes importarla desde un archivo.':err.message}finally{id('submitList').disabled=false}}
+id('submitList').disabled=true;id('submitList').textContent='Cargando lista…';try{let s;if(f){url='';s=await f.text()}else{if(!/^https?:\/\//i.test(url))throw Error('Selecciona un archivo o pega una URL.');let r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Respuesta HTTP '+r.status);url=r.url||url;s=await r.text()}
+let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err instanceof TypeError?'No se pudo descargar la lista: '+err.message+'. También puedes importarla desde un archivo.':err.message}finally{id('submitList').disabled=false;id('submitList').textContent='Importar'}}
 </script><script>const rawFetch=window.fetch.bind(window);
 if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
 else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
@@ -129,6 +129,7 @@ else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(r
  catch(e){throw new TypeError(e.message||'La aplicación no pudo contactar con el servidor')}
  if(result.error)throw new TypeError(result.error);
  const response=new Response(result.body,{status:result.status,headers:{'Content-Type':result.type}});
+ Object.defineProperty(response,'url',{value:result.url||url});
  if(!response.ok)throw new Error('HTTP '+response.status);
  return response;
 };
@@ -321,6 +322,7 @@ id('login').onsubmit = async e => {
 
 // Importador M3U extendido (#EXTVLCOPT + #KODIPROP)
 function parseExtendedM3U(text, baseUrl, listName){
+  if(/^#EXT-X-/m.test(String(text||''))) return parse(text,baseUrl,listName);
   const items = [];
   const lines = String(text || '').split(/\r?\n/);
   let meta = { name:'', group:listName || 'Canales', logo:'', ua:'', ref:'', org:'', drmKey:'' };
@@ -369,6 +371,7 @@ id('importForm').onsubmit = async e => {
   e.preventDefault();
   let f = id('file').files[0], url = id('url').value.trim(), name = id('listName').value.trim() || f?.name || 'Lista ' + lists.length;
   id('submitList').disabled = true;
+  id('submitList').textContent = 'Cargando lista…';
   id('error').textContent = 'Descargando canales…';
   try {
     let s;
@@ -376,6 +379,8 @@ id('importForm').onsubmit = async e => {
     else {
       if (!/^https?:\/\//i.test(url)) throw Error('Introduce una URL http:// o https:// válida.');
       const r = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      if (!r.ok) throw Error('El servidor respondió HTTP ' + r.status + '.');
+      url = r.url || url;
       s = await r.text();
     }
     if (!s || s.trim().length < 10) throw Error('El servidor devolvió una respuesta vacía.');
@@ -383,11 +388,13 @@ id('importForm').onsubmit = async e => {
     if (!parsedItems.length) throw Error('No se encontraron canales válidos.');
     let a = { name, items: parsedItems };
     lists.push(a); state.lists.push(a); save(); load(lists.length - 1);
+    id('error').textContent = '';
     id('importer').close(); e.target.reset();
   } catch (err) {
     id('error').textContent = err.message || 'No se pudo descargar la lista.';
   } finally {
     id('submitList').disabled = false;
+    id('submitList').textContent = 'Importar';
   }
 };
 

@@ -10,6 +10,7 @@ else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(r
  catch(e){throw new TypeError(e.message||'La aplicación no pudo contactar con el servidor')}
  if(result.error)throw new TypeError(result.error);
  const response=new Response(result.body,{status:result.status,headers:{'Content-Type':result.type}});
+ Object.defineProperty(response,'url',{value:result.url||url});
  if(!response.ok)throw new Error('HTTP '+response.status);
  return response;
 };
@@ -202,6 +203,7 @@ id('login').onsubmit = async e => {
 
 // Importador M3U extendido (#EXTVLCOPT + #KODIPROP)
 function parseExtendedM3U(text, baseUrl, listName){
+  if(/^#EXT-X-/m.test(String(text||''))) return parse(text,baseUrl,listName);
   const items = [];
   const lines = String(text || '').split(/\r?\n/);
   let meta = { name:'', group:listName || 'Canales', logo:'', ua:'', ref:'', org:'', drmKey:'' };
@@ -250,6 +252,7 @@ id('importForm').onsubmit = async e => {
   e.preventDefault();
   let f = id('file').files[0], url = id('url').value.trim(), name = id('listName').value.trim() || f?.name || 'Lista ' + lists.length;
   id('submitList').disabled = true;
+  id('submitList').textContent = 'Cargando lista…';
   id('error').textContent = 'Descargando canales…';
   try {
     let s;
@@ -257,6 +260,8 @@ id('importForm').onsubmit = async e => {
     else {
       if (!/^https?:\/\//i.test(url)) throw Error('Introduce una URL http:// o https:// válida.');
       const r = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      if (!r.ok) throw Error('El servidor respondió HTTP ' + r.status + '.');
+      url = r.url || url;
       s = await r.text();
     }
     if (!s || s.trim().length < 10) throw Error('El servidor devolvió una respuesta vacía.');
@@ -264,11 +269,13 @@ id('importForm').onsubmit = async e => {
     if (!parsedItems.length) throw Error('No se encontraron canales válidos.');
     let a = { name, items: parsedItems };
     lists.push(a); state.lists.push(a); save(); load(lists.length - 1);
+    id('error').textContent = '';
     id('importer').close(); e.target.reset();
   } catch (err) {
     id('error').textContent = err.message || 'No se pudo descargar la lista.';
   } finally {
     id('submitList').disabled = false;
+    id('submitList').textContent = 'Importar';
   }
 };
 
