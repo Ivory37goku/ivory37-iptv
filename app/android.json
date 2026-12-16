@@ -1,5 +1,5 @@
 {
   "file": "Ivory37-IPTV-1.0.3.apk",
-  "sha256": "b0909cb0b468e65e9673e4ec4665749b466c09790c5a46402a54abb123e47350",
+  "sha256": "7fb1a05e9a5b09bbf5d9b7b4e541c6ec236d817eff19d5507db824f2931773a8",
   "notes": "Android ahora carga listas y cuentas Xtream desde su conexión nativa. HLS usa el reproductor adaptativo para pasar por el puente local, sin la solicitud directa que provocaba CORS en Android."
 }
