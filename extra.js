@@ -3,6 +3,7 @@ if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,in
 else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
  const url=typeof resource==='string'?resource:resource.url;
  if(!/^https?:\/\//i.test(url))return rawFetch(resource,init);
+ if(new URL(url,location.href).origin===location.origin)return rawFetch(resource,init);
  if(init.signal?.aborted)throw new DOMException('Aborted','AbortError');
  let result;
  try{result=JSON.parse(window.IvoryNetwork.fetch(url,current?.ua||state.ua||'',current?.ref||state.ref||'',current?.org||'',state.proxy||''))}

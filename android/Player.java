@@ -75,18 +75,18 @@ public class Player extends Activity {
     }
     private static final String ORIGIN="https://appassets.androidplatform.net/";
     private final class NativeNetwork {
-        @JavascriptInterface public boolean probe(String rawUrl,String ua,String ref,String org,String proxy) {
+        @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;
             try {
                 URL url=new URL(rawUrl);
                 for(int i=0;i<8;i++){
-                    if(!url.getProtocol().matches("https?"))return false;
+                    if(!url.getProtocol().matches("https?"))return "other";
                     Proxy route=Proxy.NO_PROXY;
                     if(proxy!=null&&!proxy.isEmpty()&&url.getProtocol().equals("http")){
                         URL p=new URL(proxy);route=new Proxy(Proxy.Type.HTTP,new InetSocketAddress(p.getHost(),p.getPort()<0?80:p.getPort()));
                     }
                     conn=(HttpURLConnection)url.openConnection(route);conn.setInstanceFollowRedirects(false);
-                    conn.setConnectTimeout(5000);conn.setReadTimeout(5000);conn.setRequestProperty("Range","bytes=0-4095");
+                    conn.setConnectTimeout(5000);conn.setReadTimeout(5000);
                     conn.setRequestProperty("Accept-Encoding","identity");
                     conn.setRequestProperty("User-Agent",ua==null||ua.isEmpty()?"Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36":ua);
                     if(ref!=null&&!ref.isEmpty())conn.setRequestProperty("Referer",ref);
@@ -94,17 +94,20 @@ public class Player extends Activity {
                     int code=conn.getResponseCode();
                     if(code>=300&&code<400){url=new URL(url,conn.getHeaderField("Location"));conn.disconnect();conn=null;continue;}
                     String type=conn.getContentType();
-                    if(type!=null&&type.toLowerCase(Locale.ROOT).contains("mpegurl"))return true;
+                    if(type!=null&&type.toLowerCase(Locale.ROOT).contains("mpegurl"))return "hls";
+                    if(type!=null&&type.toLowerCase(Locale.ROOT).contains("mp2t"))return "ts";
                     InputStream in=code>=400?conn.getErrorStream():conn.getInputStream();
-                    if(in==null)return false;
+                    if(in==null)return "other";
                     byte[] prefix=new byte[8192];int n;
                     try(InputStream stream=in){n=stream.read(prefix);}
-                    if(n<=0)return false;
+                    if(n<=0)return "other";
                     String head=new String(prefix,0,n,"UTF-8").replace("\uFEFF","").trim();
-                    return head.startsWith("#EXTM3U");
+                    if(head.startsWith("#EXTM3U"))return "hls";
+                    if(n>188&&(prefix[0]&0xff)==0x47&&(prefix[188]&0xff)==0x47)return "ts";
+                    return "other";
                 }
             }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();}
-            return false;
+            return "other";
         }
         @JavascriptInterface public String fetch(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;

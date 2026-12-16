@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.4.apk",
-  "sha256": "af5333518897180ae43560c508d5660dee778e5d5e5b9e6cbc7a96884d63c300",
-  "notes": "Android detecta manifiestos HLS aunque la URL no tenga extensión o el servidor devuelva un MIME genérico. Las listas sin extensión se clasifican con una petición de prueba limitada y HLS pasa siempre por el proxy local."
+  "file": "Ivory37-IPTV-1.0.5.apk",
+  "sha256": "2ab1e4d93ceb92f9256728ee13428c4650384d7863cdb5f76e9b2c042cc1bc92",
+  "notes": "Android detecta HLS y MPEG-TS aunque la URL no tenga extensión o el servidor devuelva un MIME genérico. Clasifica una respuesta breve y envía el stream mediante el reproductor correspondiente y el proxy local."
 }
