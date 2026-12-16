@@ -1,5 +1,17 @@
 const rawFetch=window.fetch.bind(window);
-if(nativeApp)window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
+ const url=typeof resource==='string'?resource:resource.url;
+ if(!/^https?:\/\//i.test(url))return rawFetch(resource,init);
+ if(init.signal?.aborted)throw new DOMException('Aborted','AbortError');
+ let result;
+ try{result=JSON.parse(window.IvoryNetwork.fetch(url,current?.ua||state.ua||'',current?.ref||state.ref||'',current?.org||'',state.proxy||''))}
+ catch(e){throw new TypeError(e.message||'La aplicación no pudo contactar con el servidor')}
+ if(result.error)throw new TypeError(result.error);
+ const response=new Response(result.body,{status:result.status,headers:{'Content-Type':result.type}});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ return response;
+};
 function channelCache(value){
  return new Promise((resolve,reject)=>{
   const db=indexedDB.open('ivory-channels',1);
