@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.7.apk",
-  "sha256": "3e969ded4a0862612410d9e501a47bec5714b34b67008097bc04dfb91ed391a3",
-  "notes": "Android descarga listas grandes a caché y las importa por bloques hasta 256 MB, sin el límite anterior de 12 MB. Conserva redirecciones y rutas relativas y detecta manifiestos HLS directos."
+  "file": "Ivory37-IPTV-1.0.8.apk",
+  "sha256": "38c0c666d16f2840a24ab0897d23205e95189d08225e18131feb19d6787d0d26",
+  "notes": "Las listas M3U se guardan en IndexedDB y se migran desde localStorage; Android descarga listas de hasta 256 MB por bloques."
 }

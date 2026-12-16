@@ -28,20 +28,53 @@ function channelCache(value){
   };
  });
 }
+function saveM3UList(value){
+ return new Promise((resolve,reject)=>{
+  const dbreq=indexedDB.open('ivory-channels',1);
+  dbreq.onupgradeneeded=()=>dbreq.result.createObjectStore('lists');
+  dbreq.onerror=()=>reject(dbreq.error);
+  dbreq.onsuccess=()=>{const db=dbreq.result,tx=db.transaction('lists','readwrite');tx.objectStore('lists').put(value,'m3u:'+value.id);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=()=>{db.close();reject(tx.error)}};
+ });
+}
+function removeM3UList(id){
+ return new Promise((resolve,reject)=>{
+  const dbreq=indexedDB.open('ivory-channels',1);
+  dbreq.onupgradeneeded=()=>dbreq.result.createObjectStore('lists');
+  dbreq.onerror=()=>reject(dbreq.error);
+  dbreq.onsuccess=()=>{const db=dbreq.result,tx=db.transaction('lists','readwrite');tx.objectStore('lists').delete('m3u:'+id);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=()=>{db.close();reject(tx.error)}};
+ });
+}
+function readM3ULists(){
+ return new Promise((resolve,reject)=>{
+  const dbreq=indexedDB.open('ivory-channels',1);
+  dbreq.onupgradeneeded=()=>dbreq.result.createObjectStore('lists');
+  dbreq.onerror=()=>reject(dbreq.error);
+  dbreq.onsuccess=()=>{const db=dbreq.result,tx=db.transaction('lists','readonly'),store=tx.objectStore('lists'),keys=store.getAllKeys(),values=store.getAll();tx.oncomplete=()=>{db.close();resolve(values.result.filter((value,index)=>String(keys.result[index]).startsWith('m3u:')))};tx.onabort=()=>{db.close();reject(tx.error)}};
+ });
+}
+function newM3UId(){return 'm3u-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))}
 const origSave = save;
-save = function(){ try { origSave(); } catch(e) {} };
+save = function(){const saved=state.lists;state.lists=[];try{origSave()}finally{state.lists=saved}};
 
 // Restaurar caché desde disco al arrancar (0 segundos de espera)
 (async function restoreDiskCache(){
   try {
+    let stored=await readM3ULists();
+    const byId=new Map();
+    for(const item of state.lists||[]){if(!item||item.xt)continue;if(!item.id)item.id=newM3UId();byId.set(item.id,item);await saveM3UList(item)}
+    for(const item of stored)if(item?.id&&!byId.has(item.id))byId.set(item.id,item);
+    state.lists=Array.from(byId.values());
+    for(let k=lists.length-1;k>=1;k--)if(!lists[k].xt)lists.splice(k,1);
+    lists.push(...state.lists);
+    save();
     if(nativeApp){
       const cachedList=await channelCache();
       if (cachedList && Array.isArray(cachedList.items) && cachedList.items.length) {
         for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
         lists.push(cachedList);
         load(lists.length - 1);
-      }
-    }
+      }else if(state.lists.length)load(lists.length-1);
+    }else if(state.lists.length)load(lists.length-1);
   } catch {}
 })();
 
@@ -320,7 +353,8 @@ id('importForm').onsubmit = async e => {
       parsedItems = await parsePlaylistResponse(r,url,name);
     }
     if (!parsedItems.length) throw Error('No se encontraron canales válidos.');
-    let a = { name, items: parsedItems };
+    let a = { id:newM3UId(), name, items: parsedItems };
+    await saveM3UList(a);
     lists.push(a); state.lists.push(a); save(); load(lists.length - 1);
     id('error').textContent = '';
     id('importer').close(); e.target.reset();
