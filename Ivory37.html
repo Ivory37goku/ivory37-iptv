@@ -91,7 +91,7 @@ id('removeList').onclick=async()=>{if(!confirm(list.xt?'¿Cerrar la sesión de X
 function status(b){playing=b;id('big').hidden=b;id('toggle').innerHTML=icons[b?'pause':'play'];id('toggle').title=b?'Pausar':'Reproducir'}
 const ctx=$('canvas').getContext('2d')
 function draw(t){ctx.clearRect(0,0,1280,720);for(let i=1;i<95;i++){ctx.fillStyle='rgba(255,215,146,'+(.45+.4*Math.sin(i+t/900))+')';ctx.beginPath();ctx.arc((i*379+t*(1+i%4)/90)%1280,720-(i*217+t/48)%720+15*Math.sin(i+t/800),1+i%3,0,7);ctx.fill()}frame=requestAnimationFrame(draw)}
-function fail(){id('message').textContent='No se pudo reproducir. Comprueba el enlace, el formato y los permisos CORS.';status(false)}
+function fail(){id('message').textContent=nativeApp?'No se pudo reproducir. Comprueba la dirección, el acceso a la fuente y el formato del canal.':'No se pudo reproducir. Comprueba el enlace, el formato y los permisos CORS.';status(false)}
 function choose(c,start){cancelAnimationFrame(frame);hls?.destroy();hls=null;mts?.destroy();mts=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();current=c;status(false);id('message').textContent='';id('art').hidden=!!c.url;id('art').style.filter='hue-rotate('+c.i*55+'deg)';id('badge').textContent=c.xid?'XTREAM':c.url?'IPTV':'DEMO';render();if(start)toggle()}
 function toggle(){
 if(!playing)remember()
@@ -99,7 +99,7 @@ if(!current.url){if(playing)cancelAnimationFrame(frame);else frame=requestAnimat
 if(playing){v.pause();status(false);return}
 let c=current;id('message').textContent='Conectando…';status(true)
 if(!v.src||v.error||hls?.dead||mts?.dead){hls?.destroy();hls=null;mts?.destroy();mts=null;v.onerror=fail
-const uPlay=px(c.url),isTs=/\.ts(\?|$)/i.test(c.url)||(!/\.m3u8/i.test(c.url)&&/\/live\//i.test(c.url));if(isTs&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){let m=mts=mpegts.createPlayer({type:"mpegts",isLive:true,url:uPlay});m.on(mpegts.Events.ERROR,()=>{if(m===mts){m.dead=true;fail()}});m.attachMediaElement(v);m.load()}else if((c.hls||/\.m3u8/i.test(c.url))&&!v.canPlayType("application/vnd.apple.mpegurl")&&Hls.isSupported()){let h=hls=new Hls();h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&h===hls){h.dead=true;fail()}});h.loadSource(uPlay);h.attachMedia(v)}else v.src=uPlay}
+const uPlay=px(c.url),isTs=/\.ts(\?|$)/i.test(c.url)||(!/\.m3u8/i.test(c.url)&&/\/live\//i.test(c.url));if(isTs&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){let m=mts=mpegts.createPlayer({type:"mpegts",isLive:true,url:uPlay});m.on(mpegts.Events.ERROR,()=>{if(m===mts){m.dead=true;fail()}});m.attachMediaElement(v);m.load()}else if((c.hls||/\.m3u8/i.test(c.url))&&(nativeApp||!v.canPlayType("application/vnd.apple.mpegurl"))&&Hls.isSupported()){let h=hls=new Hls();h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&h===hls){h.dead=true;fail()}});h.loadSource(uPlay);h.attachMedia(v)}else v.src=uPlay}
 v.play().catch(e=>{if(c===current&&e.name!=='AbortError')fail()})}
 v.onplaying=()=>{id('message').textContent='';status(true)};v.onended=()=>status(false)
 id('big').onclick=id('toggle').onclick=v.onclick=id('art').onclick=toggle
@@ -116,9 +116,21 @@ if(!items.length)throw Error('No hay canales HTTP o HTTPS válidos.');return ite
 id('importer').addEventListener('close',()=>id('importForm').reset());id('add').onclick=()=>{id('error').textContent='';id('importer').showModal()}
 id('importForm').onsubmit=async e=>{e.preventDefault();let f=id('file').files[0],url=id('url').value.trim(),name=id('listName').value.trim()||f?.name||'Lista '+lists.length
 id('submitList').disabled=true;try{let s;if(f){url='';s=await f.text()}else{if(!/^https?:\/\//i.test(url))throw Error('Selecciona un archivo o pega una URL.');let r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Respuesta HTTP '+r.status);url=r.url;s=await r.text()}
-let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err instanceof TypeError?'No se pudo descargar. Revisa CORS o importa un archivo.':err.message}finally{id('submitList').disabled=false}}
+let a={name,items:parse(s,url,name)};lists.push(a);state.lists.push(a);save();load(lists.length-1);id('importer').close();e.target.reset()}catch(err){id('error').textContent=err instanceof TypeError?'No se pudo descargar la lista: '+err.message+'. También puedes importarla desde un archivo.':err.message}finally{id('submitList').disabled=false}}
 </script><script>const rawFetch=window.fetch.bind(window);
-if(nativeApp)window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
+ const url=typeof resource==='string'?resource:resource.url;
+ if(!/^https?:\/\//i.test(url))return rawFetch(resource,init);
+ if(init.signal?.aborted)throw new DOMException('Aborted','AbortError');
+ let result;
+ try{result=JSON.parse(window.IvoryNetwork.fetch(url,current?.ua||state.ua||'',current?.ref||state.ref||'',current?.org||'',state.proxy||''))}
+ catch(e){throw new TypeError(e.message||'La aplicación no pudo contactar con el servidor')}
+ if(result.error)throw new TypeError(result.error);
+ const response=new Response(result.body,{status:result.status,headers:{'Content-Type':result.type}});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ return response;
+};
 function channelCache(value){
  return new Promise((resolve,reject)=>{
   const db=indexedDB.open('ivory-channels',1);
