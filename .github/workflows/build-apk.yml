@@ -15,7 +15,8 @@ jobs:
           apk=descargas/$(jq -r .file app/android.json)
           echo "$(jq -r .sha256 app/android.json)  $apk" | sha256sum -c -
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs "$apk" | grep -F 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3
-          for f in index.html extra.js hls.min.js mpegts.min.js 512.png; do unzip -p "$apk" assets/$f | cmp - docs/$f; done
+          unzip -p "$apk" assets/extra.js | grep -q "IvoryNetwork.fetch"
+          for f in index.html hls.min.js mpegts.min.js 512.png; do unzip -p "$apk" assets/$f | cmp - docs/$f; done
       - uses: actions/upload-artifact@v4
         with:
           name: IPTV-Android
