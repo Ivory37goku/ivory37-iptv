@@ -367,6 +367,61 @@ function parseExtendedM3U(text, baseUrl, listName){
   return items.length ? items : parse(text, baseUrl, listName);
 }
 
+function nativePlaylistResponse(url){
+  const native=window.IvoryNetwork;
+  const meta=JSON.parse(native.downloadPlaylist(url,current?.ua||state.ua||'',current?.ref||state.ref||'',current?.org||'',state.proxy||''));
+  if(meta.error)throw new Error(meta.error);
+  const token=meta.token,size=Number(meta.size)||0;let offset=0,released=false;
+  const release=()=>{if(!released){released=true;native.releasePlaylist(token)}};
+  const stream=new ReadableStream({
+    pull(controller){
+      try{
+        if(offset>=size){release();controller.close();return}
+        const encoded=native.readPlaylist(token,offset,262144);
+        if(!encoded){release();controller.close();return}
+        const raw=atob(encoded),bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+        offset+=bytes.length;controller.enqueue(bytes);
+        if(offset>=size){release();controller.close()}
+      }catch(error){release();controller.error(error)}
+    },
+    cancel(){release()}
+  });
+  const response=new Response(stream,{status:meta.status||200,headers:{'Content-Type':meta.type||'text/plain; charset=utf-8'}});
+  Object.defineProperty(response,'url',{value:meta.url||url});
+  return response;
+}
+
+async function parsePlaylistResponse(response,baseUrl,listName){
+  if(!response.body)return parseExtendedM3U(await response.text(),baseUrl,listName);
+  const reader=response.body.getReader(),decoder=new TextDecoder();let rest='',hls=false,meta={name:'',group:listName||'Canales',logo:'',ua:'',ref:'',org:'',drmKey:''};const items=[];
+  const line=raw=>{
+    const l=raw.trim();if(!l)return;
+    if(l.startsWith('#EXT-X-')){hls=true;return}
+    if(l.startsWith('#EXTINF:')){
+      const comma=l.indexOf(',');meta.name=comma>=0?l.slice(comma+1).trim():'Canal';
+      const group=l.match(/group-title="([^"]*)"/i),logo=l.match(/tvg-logo="([^"]*)"/i);
+      if(group&&group[1])meta.group=group[1].trim();if(logo&&logo[1])meta.logo=logo[1].trim();
+    }else if(l.startsWith('#EXTVLCOPT:')){
+      const option=l.slice(11).trim();
+      if(/^http-user-agent=/i.test(option))meta.ua=option.slice(16).trim();
+      else if(/^http-referrer=/i.test(option))meta.ref=option.slice(14).trim();
+      else if(/^http-origin=/i.test(option))meta.org=option.slice(12).trim();
+    }else if(l.startsWith('#KODIPROP:')){
+      const property=l.slice(10).trim();if(/^inputstream\.adaptive\.license_key=/i.test(property))meta.drmKey=property.split('=')[1]?.trim()||'';
+    }else if(!l.startsWith('#')){
+      try{const absolute=new URL(l,baseUrl).href;items.push({name:meta.name||'Canal '+(items.length+1),i:items.length,group:meta.group||listName||'Canales',logo:meta.logo||'',url:absolute,hls:/\.m3u8/i.test(absolute),mpd:/\.mpd/i.test(absolute),ua:meta.ua,ref:meta.ref,org:meta.org,drmKey:meta.drmKey})}catch{}
+      meta={name:'',group:listName||'Canales',logo:'',ua:'',ref:'',org:'',drmKey:''};
+    }
+  };
+  try{
+    while(true){const {value,done}=await reader.read();if(done)break;const lines=(rest+decoder.decode(value,{stream:true})).split(/\r?\n/);rest=lines.pop();for(const item of lines){line(item);if(hls)break}if(hls){await reader.cancel();break}}
+    if(!hls){rest+=decoder.decode();if(rest)line(rest)}
+  }catch(error){try{await reader.cancel()}catch{}throw error}
+  if(hls)return parse('#EXT-X-VERSION:3',baseUrl,listName);
+  return items.length?items:[];
+}
+
 id('importForm').onsubmit = async e => {
   e.preventDefault();
   let f = id('file').files[0], url = id('url').value.trim(), name = id('listName').value.trim() || f?.name || 'Lista ' + lists.length;
@@ -374,17 +429,15 @@ id('importForm').onsubmit = async e => {
   id('submitList').textContent = 'Cargando lista…';
   id('error').textContent = 'Descargando canales…';
   try {
-    let s;
-    if (f){ url = ''; s = await f.text(); }
+    let parsedItems;
+    if (f){ url = ''; const s = await f.text(); parsedItems = parseExtendedM3U(s,url,name); }
     else {
       if (!/^https?:\/\//i.test(url)) throw Error('Introduce una URL http:// o https:// válida.');
-      const r = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      const r = location.hostname==='appassets.androidplatform.net'&&window.IvoryNetwork?.downloadPlaylist ? nativePlaylistResponse(url) : await fetch(url, { signal: AbortSignal.timeout(45000) });
       if (!r.ok) throw Error('El servidor respondió HTTP ' + r.status + '.');
       url = r.url || url;
-      s = await r.text();
+      parsedItems = await parsePlaylistResponse(r,url,name);
     }
-    if (!s || s.trim().length < 10) throw Error('El servidor devolvió una respuesta vacía.');
-    const parsedItems = parseExtendedM3U(s, url, name);
     if (!parsedItems.length) throw Error('No se encontraron canales válidos.');
     let a = { name, items: parsedItems };
     lists.push(a); state.lists.push(a); save(); load(lists.length - 1);
