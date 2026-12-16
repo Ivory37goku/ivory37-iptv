@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.8.apk",
-  "sha256": "38c0c666d16f2840a24ab0897d23205e95189d08225e18131feb19d6787d0d26",
-  "notes": "Las listas M3U se guardan en IndexedDB y se migran desde localStorage; Android descarga listas de hasta 256 MB por bloques."
+  "file": "Ivory37-IPTV-1.0.9.apk",
+  "sha256": "e6aab11ed4d4ef0aae45531e44de0240c41dc25c9a436d9de787633cfc5d5e58",
+  "notes": "Detecta HLS incluso en URLs .ts de Xtream y muestra diagnóstico de reproducción bajo el reproductor. Incluye la migración de listas M3U a IndexedDB e importación por bloques hasta 256 MB."
 }
