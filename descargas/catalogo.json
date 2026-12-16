@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v1.0.8",
+      "published_at": "2026-12-16T18:41:41Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nLas listas M3U se guardan en IndexedDB y se migran desde localStorage; Android descarga listas de hasta 256 MB por bloques.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.8-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.8-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.8-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.8-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-1.0.8.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/Ivory37-IPTV-1.0.8.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v1.0.7",
       "published_at": "2026-12-16T18:33:00Z",
       "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid descarga listas grandes a caché y las importa por bloques hasta 256 MB, sin el límite anterior de 12 MB. Conserva redirecciones y rutas relativas y detecta manifiestos HLS directos.",
