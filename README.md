@@ -12,7 +12,7 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/Ivory37-IPTV-1.0.2.apk) · Android 7 o posterior con WebView actualizado. El paquete incluye el reproductor. Usa tu lista M3U o tu cuenta Xtream Codes.
+[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.2/Ivory37-IPTV-1.0.2.apk) · Android 7 o posterior con WebView actualizado. La APK 1.0.3 envía las peticiones de listas y Xtream mediante la conexión nativa de Android y reproduce HLS a través del puente local de la aplicación. Usa tu lista M3U o tu cuenta Xtream Codes.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -24,7 +24,7 @@ Reproduce tus listas M3U y M3U8, filtra canales por categoría y guarda los favo
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
-La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. La reproducción depende de los códecs del equipo. El botón VLC permite abrir el canal en VLC si lo tienes instalado.
+La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. En Android las listas y el acceso Xtream usan la conexión nativa de la aplicación para evitar que WebView las bloquee por CORS. La reproducción depende de los códecs del equipo. El botón VLC permite abrir el canal en VLC si lo tienes instalado.
 
 En iPhone o iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Linux x86-64, usa DEB para Debian o Ubuntu y RPM para Fedora. Para AppImage, activa el permiso de ejecución y abre el archivo.
 

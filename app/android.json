@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.2.apk",
-  "sha256": "f2be8895c0deed2a695c36ee077cc980fc34f5d4e7d8d0e1715124e1a7409db0",
-  "notes": "Android, Windows y Linux comparten icono, reproductor, listas M3U y Xtream Codes. La aplicación incluye la interfaz y la conexión al proveedor."
+  "file": "Ivory37-IPTV-1.0.3.apk",
+  "sha256": "b0909cb0b468e65e9673e4ec4665749b466c09790c5a46402a54abb123e47350",
+  "notes": "Android ahora carga listas y cuentas Xtream desde su conexión nativa. HLS usa el reproductor adaptativo para pasar por el puente local, sin la solicitud directa que provocaba CORS en Android."
 }

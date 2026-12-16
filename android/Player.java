@@ -3,6 +3,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.util.regex.*;
+import java.util.zip.GZIPInputStream;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -10,6 +11,7 @@ import android.os.Bundle;
 import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import org.json.JSONObject;
 
 public class Player extends Activity {
     private WebView web;
@@ -35,6 +37,7 @@ public class Player extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new NativeNetwork(), "IvoryNetwork");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                 if(!r.getUrl().toString().startsWith(ORIGIN))return null;
@@ -71,6 +74,36 @@ public class Player extends Activity {
         web.loadUrl(ORIGIN+"index.html");
     }
     private static final String ORIGIN="https://appassets.androidplatform.net/";
+    private final class NativeNetwork {
+        @JavascriptInterface public String fetch(String rawUrl,String ua,String ref,String org,String proxy) {
+            HttpURLConnection conn=null;
+            try {
+                URL url=new URL(rawUrl);
+                if(!url.getProtocol().matches("https?"))throw new IOException("Solo se admiten fuentes HTTP o HTTPS");
+                Proxy route=Proxy.NO_PROXY;
+                if(proxy!=null&&!proxy.isEmpty()&&url.getProtocol().equals("http")){
+                    URL p=new URL(proxy);
+                    route=new Proxy(Proxy.Type.HTTP,new InetSocketAddress(p.getHost(),p.getPort()<0?80:p.getPort()));
+                }
+                conn=(HttpURLConnection)url.openConnection(route);
+                conn.setConnectTimeout(15000);conn.setReadTimeout(45000);
+                conn.setRequestProperty("Accept","*/*");conn.setRequestProperty("Accept-Encoding","gzip");
+                conn.setRequestProperty("User-Agent",ua==null||ua.isEmpty()?"Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36":ua);
+                if(ref!=null&&!ref.isEmpty())conn.setRequestProperty("Referer",ref);
+                if(org!=null&&!org.isEmpty())conn.setRequestProperty("Origin",org);
+                int code=conn.getResponseCode();
+                InputStream stream=code>=400?conn.getErrorStream():conn.getInputStream();
+                if(stream==null)stream=new ByteArrayInputStream(new byte[0]);
+                if("gzip".equalsIgnoreCase(conn.getHeaderField("Content-Encoding")))stream=new GZIPInputStream(stream);
+                ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buffer=new byte[16384];int count;
+                while((count=stream.read(buffer))!=-1){if(bytes.size()+count>12_000_000)throw new IOException("La lista supera 12 MB");bytes.write(buffer,0,count);}
+                JSONObject result=new JSONObject();result.put("status",code);result.put("body",bytes.toString("UTF-8"));
+                result.put("type",conn.getContentType()==null?"text/plain; charset=utf-8":conn.getContentType());
+                return result.toString();
+            } catch(Exception error){try{return new JSONObject().put("error",error.getMessage()==null?"No se pudo contactar con el servidor":error.getMessage()).toString();}catch(Exception ignored){return "{}";}}
+            finally{if(conn!=null)conn.disconnect();}
+        }
+    }
     private static String link(URL base,String ref,Uri uri)throws Exception{
         return uri.buildUpon().clearQuery().appendQueryParameter("u",new URL(base,ref).toString())
           .appendQueryParameter("ua",uri.getQueryParameter("ua")).appendQueryParameter("ref",uri.getQueryParameter("ref"))
@@ -79,6 +112,10 @@ public class Player extends Activity {
     private WebResourceResponse route(WebResourceRequest request)throws Exception{
         Uri uri=request.getUrl();
         String name=uri.getPath().substring(1);
+        if((name.equals("api")||name.equals("p"))&&"OPTIONS".equalsIgnoreCase(request.getMethod())){
+            Map<String,String> cors=new HashMap<>();cors.put("Access-Control-Allow-Origin","*");cors.put("Access-Control-Allow-Methods","GET, HEAD, OPTIONS");cors.put("Access-Control-Allow-Headers","Range, Content-Type, Accept");cors.put("Access-Control-Max-Age","600");
+            return new WebResourceResponse("text/plain","UTF-8",204,"No Content",cors,new ByteArrayInputStream(new byte[0]));
+        }
         if(!name.equals("api")&&!name.equals("p")){
             if(!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))throw new IOException();
             String mime=URLConnection.guessContentTypeFromName(name);
@@ -113,6 +150,7 @@ public class Player extends Activity {
             InputStream data=code>=400?conn.getErrorStream():conn.getInputStream();
             String mime=conn.getContentType()==null?"application/octet-stream":conn.getContentType().split(";")[0];
             Map<String,String> headers=new HashMap<>();
+            headers.put("Access-Control-Allow-Origin","*");headers.put("Access-Control-Allow-Methods","GET, HEAD, OPTIONS");headers.put("Access-Control-Allow-Headers","Range, Content-Type, Accept");
             if(name.equals("p")&&code==200&&(mime.toLowerCase().contains("mpegurl")||url.getPath().toLowerCase().endsWith(".m3u8"))){
                 StringBuilder body=new StringBuilder();
                 try(BufferedReader in=new BufferedReader(new InputStreamReader(data,"UTF-8"))){
