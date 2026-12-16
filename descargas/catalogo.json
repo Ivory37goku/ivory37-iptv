@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v1.0.4",
+      "published_at": "2026-12-16T16:39:19Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid detecta manifiestos HLS aunque la URL no tenga extensión o el servidor devuelva un MIME genérico. Las listas sin extensión se clasifican con una petición de prueba limitada y HLS pasa siempre por el proxy local.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.4-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.4/ivory37-iptv-1.0.4-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.4-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.4/ivory37-iptv-1.0.4-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.4-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.4/ivory37-iptv-1.0.4-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.4-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.4/ivory37-iptv-1.0.4-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-1.0.4.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.4/Ivory37-IPTV-1.0.4.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v1.0.3",
       "published_at": "2026-12-16T16:18:32Z",
       "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid ahora carga listas y cuentas Xtream desde su conexión nativa. HLS usa el reproductor adaptativo para pasar por el puente local, sin la solicitud directa que provocaba CORS en Android.",
