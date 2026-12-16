@@ -4,7 +4,7 @@ const srv=http.createServer((req,res)=>{
  if(u.pathname==='/index.m3u8')return res.end('#EXTM3U\npart.ts\n');
  if(u.pathname==='/part.ts')return res.end('segment');
  const a=u.searchParams.get('action')
- res.end(JSON.stringify(!a?{user_info:{auth:1,status:'Active'}}:a==='get_live_categories'?Array.from({length:6},(_,i)=>({category_id:i,category_name:'Cat '+i})):[{name:'Test',stream_id:Number(u.searchParams.get('category_id'))+1}]))
+ res.end(JSON.stringify(!a?{user_info:{auth:1,status:'Active'}}:a==='get_live_categories'?Array.from({length:8},(_,i)=>({category_id:i,category_name:'Cat '+i})):[{name:'Test',stream_id:Number(u.searchParams.get('category_id'))+1}]))
 })
 srv.listen(0,'127.0.0.1')
 const {app}=require('electron');
@@ -32,8 +32,8 @@ module.exports=async win=>{
     if(!sub||await (await fetch(sub)).text()!=='segment')throw Error('HLS');
     host.value=base;pass.value='test';id('user').value='test';
     await id('login').onsubmit({preventDefault(){}});
-    if(list.items.length!==6||!list.xt)throw Error('Xtream '+id('problem').textContent+' '+list.items.length);
-    if((await channelCache()).items.length!==6)throw Error('Cache');
+    if(list.items.length!==8||!list.xt)throw Error('Xtream '+id('problem').textContent+' '+list.items.length);
+    if((await channelCache()).items.length!==8)throw Error('Cache');
     window.confirm=()=>true;
     await id('removeList').onclick();
     if(await channelCache())throw Error('Logout');
