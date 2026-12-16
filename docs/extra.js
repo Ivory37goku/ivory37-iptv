@@ -1,5 +1,6 @@
 const rawFetch=window.fetch.bind(window);
-if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
+if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
+else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
  const url=typeof resource==='string'?resource:resource.url;
  if(!/^https?:\/\//i.test(url))return rawFetch(resource,init);
  if(init.signal?.aborted)throw new DOMException('Aborted','AbortError');
