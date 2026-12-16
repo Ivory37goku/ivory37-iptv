@@ -1,9 +1,9 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
 <!-- inicio estable -->
-**[Última versión estable · v1.0.10](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+**[Última versión estable · v1.0.8](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/Ivory37-IPTV-1.0.10.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/ivory37-iptv-1.0.10-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/ivory37-iptv-1.0.10-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/ivory37-iptv-1.0.10-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/ivory37-iptv-1.0.10-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/Ivory37-IPTV-1.0.8.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/ivory37-iptv-1.0.8-x64.AppImage)
 <!-- fin estable -->
 
 En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz incluida. Elige EXE para Windows x64. Para Linux x64 tienes DEB, RPM y AppImage.
@@ -12,7 +12,7 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.10/Ivory37-IPTV-1.0.10.apk) · Android 7 o posterior con WebView actualizado. La APK 1.0.10 usa cuentas Xtream Codes como único método para cargar canales. Muestra un diagnóstico de reproducción debajo del reproductor e identifica HLS incluso cuando el servidor entrega flujos con dirección `.ts`.
+[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/Ivory37-IPTV-1.0.8.apk) · Android 7 o posterior con WebView actualizado. La APK 1.0.10 usa cuentas Xtream Codes como único método para cargar canales. Muestra un diagnóstico de reproducción debajo del reproductor e identifica HLS incluso cuando el servidor entrega flujos con dirección `.ts`.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -20,7 +20,7 @@ Conecta una cuenta Xtream Codes, filtra canales por categoría y guarda los favo
 
 
 
-## Descargas por plataforma · 1.0.10
+## Descargas por plataforma · 1.0.8
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
