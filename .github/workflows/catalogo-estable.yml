@@ -37,6 +37,13 @@ jobs:
             node_modules/.bin/electron . | tee smoke.log
           fi
           grep -q WINDOW_OK smoke.log
+      - name: Conservar registro de prueba de ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ runner.os }}
+          path: app/smoke.log
+          if-no-files-found: ignore
       - name: Empaquetar para Linux
         if: runner.os == 'Linux'
         working-directory: app
