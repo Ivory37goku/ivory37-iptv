@@ -14,6 +14,6 @@ java -jar "$ECJ_JAR" -8 -proc:none -encoding UTF-8 -classpath "$ANDROID_JAR" -d 
 "$BUILD_TOOLS/aapt" package -f -M android/AndroidManifest.xml -S "$stage/res" -A "$stage/assets" -I "$ANDROID_JAR" -F "$stage/base.apk"
 (cd "$stage/dex" && "$BUILD_TOOLS/aapt" add ../base.apk classes.dex)
 "$BUILD_TOOLS/zipalign" -f -p 4 "$stage/base.apk" "$stage/aligned.apk"
-out=descargas/Ivory37-IPTV-1.0.3.apk
+out=descargas/Ivory37-IPTV-1.0.4.apk
 "$BUILD_TOOLS/apksigner" sign --ks "$sign/iptv.p12" --ks-pass "file:$sign/iptv.pass" --out "$out" "$stage/aligned.apk"
 "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$out"
