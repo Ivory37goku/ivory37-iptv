@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v1.0.6",
+      "published_at": "2026-12-16T17:43:42Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid importa listas aunque el servidor redirija, resuelve rutas relativas desde la URL final y detecta manifiestos HLS directos sin convertir cada segmento en un canal. El importador muestra progreso y errores HTTP claros.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.6-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.6/ivory37-iptv-1.0.6-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.6-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.6/ivory37-iptv-1.0.6-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.6-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.6/ivory37-iptv-1.0.6-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.6-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.6/ivory37-iptv-1.0.6-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-1.0.6.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.6/Ivory37-IPTV-1.0.6.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v1.0.5",
       "published_at": "2026-12-16T17:11:32Z",
       "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid detecta HLS y MPEG-TS aunque la URL no tenga extensión o el servidor devuelva un MIME genérico. Clasifica una respuesta breve y envía el stream mediante el reproductor correspondiente y el proxy local.",
