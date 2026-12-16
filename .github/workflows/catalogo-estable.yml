@@ -32,9 +32,9 @@ jobs:
           if test -f prepare.cjs; then node prepare.cjs; fi
           export IVORY_TEST=1
           if [ "$RUNNER_OS" = Linux ]; then
-            timeout 75 xvfb-run -a node_modules/.bin/electron --no-sandbox . | tee smoke.log
+            timeout 75 xvfb-run -a node_modules/.bin/electron --no-sandbox . 2>&1 | tee smoke.log
           else
-            node_modules/.bin/electron . | tee smoke.log
+            node_modules/.bin/electron . 2>&1 | tee smoke.log
           fi
           grep -q WINDOW_OK smoke.log
       - name: Conservar registro de prueba de ventana
