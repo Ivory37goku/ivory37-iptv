@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v1.0.3",
+      "published_at": "2026-12-16T16:18:32Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid ahora carga listas y cuentas Xtream desde su conexión nativa. HLS usa el reproductor adaptativo para pasar por el puente local, sin la solicitud directa que provocaba CORS en Android.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.3-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.3/ivory37-iptv-1.0.3-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.3-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.3/ivory37-iptv-1.0.3-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.3-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.3/ivory37-iptv-1.0.3-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.3-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.3/ivory37-iptv-1.0.3-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-1.0.3.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.3/Ivory37-IPTV-1.0.3.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v1.0.2",
       "published_at": "2026-12-14T21:30:53Z",
       "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nAndroid, Windows y Linux comparten icono, reproductor, listas M3U y Xtream Codes. La aplicación incluye la interfaz y la conexión al proveedor.",
