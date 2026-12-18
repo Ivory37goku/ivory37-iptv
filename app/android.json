@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.18.apk",
-  "sha256": "96720fcf3fbca7c65f14a704abdfbb443a0d163406d75dff54817b3dc4eebe1d",
-  "notes": "Portada Android con imágenes verificadas de Goku, Vegeta y Gohan; carga correcta de recursos anidados y sin texto sobrante en el pie."
+  "file": "Ivory37-IPTV-1.0.19.apk",
+  "sha256": "a2c9a788142a84ace9fa0fb886b827f298c6d12ea0c0236310ce7114f7d401f8",
+  "notes": "Detecta caché Android antigua sin VOD y pide reconectar al abrir Películas o Series; prueba lectura global de streams y usa “TV en vivo” en el catálogo."
 }

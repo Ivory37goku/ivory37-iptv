@@ -38,6 +38,8 @@ save = function(){const saved=state.lists;state.lists=[];try{origSave()}finally{
     if(nativeApp){
       const cachedList=await channelCache();
       if(cachedList&&['items','movies','series'].some(k=>Array.isArray(cachedList[k])&&cachedList[k].length)){
+        const hasSavedVOD=(cachedList.movies||[]).length||(cachedList.series||[]).length;
+        cachedList.needsRefresh=cachedList.catalogVersion!==2&&!hasSavedVOD;
         for(let k=lists.length-1;k>=1;k--)if(lists[k].xt)lists.splice(k,1);
         lists.push(cachedList);state.lists=[cachedList];load(lists.length-1);
       }else if(state.lists.length)load(lists.length-1);
@@ -182,17 +184,20 @@ id('login').onsubmit = async e => {
     }
 
     async function collect(categoryAction, streamAction, target, typeLabel, mapItem){
-      let raw;
-      try{raw=await api({action:categoryAction})}catch(e){catalogProblems[target]=e.message||'No se pudo consultar el catálogo';lists[listIndex][target]=[];updateModeCounts();return 0}
-      if(!Array.isArray(raw)&&raw?.error){catalogProblems[target]=String(raw.error);lists[listIndex][target]=[];updateModeCounts();return 0}
+      let raw,categoryIssue='';
+      try{raw=await api({action:categoryAction})}catch(e){categoryIssue=e.message||'No se pudo consultar las categorías'}
+      if(!Array.isArray(raw)&&raw?.error)categoryIssue=String(raw.error);
       let categoryList=Array.isArray(raw)?raw:[];
       if(!categoryList.length)categoryList=[{category_name:typeLabel+' general'}];
-      let entries=[],failures=0;
+      let entries=[],failures=categoryIssue?1:0;
       for(let i=0;i<categoryList.length;i+=BATCH_SIZE){
         if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
         const batch=categoryList.slice(i,i+BATCH_SIZE);id('catalogStatus').textContent=`Cargando ${typeLabel} (${Math.min(i+BATCH_SIZE,categoryList.length)}/${categoryList.length})…`;
         const results=await Promise.all(batch.map(cat=>api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})}).then(data=>({cat,data})).catch(error=>({cat,data:[],error}))));
         for(const {cat,data,error} of results){if(error){failures++;continue}if(Array.isArray(data))for(const item of data){const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}else if(data?.error)failures++}
+      }
+      if(!entries.length){
+        try{const all=await api({action:streamAction});if(Array.isArray(all))for(const item of all){const mapped=mapItem(item,{category_name:typeLabel+' general'},entries.length);if(mapped)entries.push(mapped)}else if(all?.error)failures++}catch{failures++}
       }
       if(entries.length)delete catalogProblems[target];else if(failures)catalogProblems[target]=`Falló ${failures} consulta${failures===1?'':'s'} al cargar ${typeLabel}`;else delete catalogProblems[target];
       lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||demo.items[0];render()}
@@ -207,13 +212,13 @@ id('login').onsubmit = async e => {
       if(!/^\d+$/.test(String(c.series_id)))return null;
       return{name:c.name||c.title||c.series_name||'Serie '+(i+1),i,group:cat.category_name||'Series',logo:c.cover||c.cover_big||'',plot:c.plot||'',series:true,seriesId:c.series_id,xid:'xt-series:'+server+':'+c.series_id,url:server+'/series/'+userPath+'/'+passPath+'/'+c.series_id};
     });
-    catalogLoading=false;id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';updateModeCounts();
+    catalogLoading=false;lists[listIndex].catalogVersion=2;lists[listIndex].needsRefresh=false;id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';updateModeCounts();
     lists[listIndex].name='Xtream · Catálogo';load(listIndex);
     if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
   } catch (err) {
     catalogLoading=false;renderHome();
     if (account.open) {
-      issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'Error al descargar canales.');
+      issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene TV en vivo.' : (err.message || 'Error al descargar canales.');
     }else id('catalogStatus').textContent=err.name==='AbortError'?'Carga interrumpida':'No se pudo completar el catálogo';
   } finally {
     loadingChannels=null;
