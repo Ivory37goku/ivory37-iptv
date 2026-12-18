@@ -1,7 +1,7 @@
 import re,base64,pathlib
 def read(p):return pathlib.Path(p).read_text()
 s=read('index.html')
-icons={k:read('node_modules/lucide-static/icons/'+k+'.svg').split('-->')[-1].strip() for k in 'tv heart settings-2 plus list-video play pause volume-2 volume-x maximize search skip-forward skip-back x trash-2 radio mountain waves orbit sunset moon trees history download key-round eye eye-off log-out'.split()}
+icons={k:read('node_modules/lucide-static/icons/'+k+'.svg').split('-->')[-1].strip() for k in 'tv heart film clapperboard settings-2 plus list-video play pause volume-2 volume-x maximize search skip-forward skip-back x trash-2 radio mountain waves orbit sunset moon trees history download key-round eye eye-off log-out'.split()}
 import json
 s=s.replace('ICONS',json.dumps(icons))
 from shutil import copyfile

@@ -37,7 +37,7 @@ save = function(){const saved=state.lists;state.lists=[];try{origSave()}finally{
     save();
     if(nativeApp){
       const cachedList=await channelCache();
-      if(cachedList&&Array.isArray(cachedList.items)&&cachedList.items.length){
+      if(cachedList&&['items','movies','series'].some(k=>Array.isArray(cachedList[k])&&cachedList[k].length)){
         for(let k=lists.length-1;k>=1;k--)if(lists[k].xt)lists.splice(k,1);
         lists.push(cachedList);state.lists=[cachedList];load(lists.length-1);
       }else if(state.lists.length)load(lists.length-1);
@@ -72,15 +72,15 @@ function remember(){
   shelf();
 }
 function shelf(){
-  const recent = list.recent || [], target = id('recent');
+  const recent = list.recent || [], target = id('recent'), catalog=modeItems();
   id('shelfTitle').textContent = recent.length ? 'Vistos recientemente' : 'Explorar catálogo';
   id('clear').hidden = !recent.length;
-  const items = recent.length ? recent.map(k => list.items.find(c => historyKey(c) === k)).filter(Boolean) : list.items.slice(1, 9);
+  const items = recent.length ? recent.map(k => catalog.find(c => historyKey(c) === k)).filter(Boolean) : catalog.slice(1, 9);
   target.replaceChildren();
   for (const c of items){
     const btn = document.createElement('button');
     btn.append(tile(c), title(c));
-    btn.onclick = () => choose(c, true);
+    btn.onclick = () => playItem(c);
     target.append(btn);
   }
   id('shelfTitle').parentElement.hidden = !items.length;
@@ -130,6 +130,12 @@ id('login').onsubmit = async e => {
     if (!info || Number(info.auth) !== 1) throw Error('auth');
     if (info.status && info.status.toLowerCase() !== 'active') throw Error('Cuenta inactiva (' + info.status + ')');
 
+    state.server = server; save();
+    for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
+    lists.push({ name:'Xtream · Catálogo', items:[], movies:[], series:[], xt:true });
+    const listIndex = lists.length - 1;
+    load(listIndex); pending = null; account.close();
+
     const cats = Array.isArray(rawCats) ? rawCats : [];
     if(!cats.length)cats.push({category_name:"TV General"});
     const sortedCats = [...cats].sort((a, b) => {
@@ -141,15 +147,12 @@ id('login').onsubmit = async e => {
     });
 
     let tvItems = [];
-    let listIndex = -1;
     const BATCH_SIZE = 6;
 
     for (let i = 0; i < sortedCats.length; i += BATCH_SIZE) {
       if (controller.signal.aborted) return;
       const batch = sortedCats.slice(i, i + BATCH_SIZE);
-      if (account.open) {
-        issue.textContent = `Cargando canales (${Math.min(i + BATCH_SIZE, sortedCats.length)}/${sortedCats.length} · ${tvItems.length} listos)…`;
-      }
+      id('catalogStatus').textContent = `Cargando TV (${Math.min(i + BATCH_SIZE, sortedCats.length)}/${sortedCats.length})…`;
       const results = await Promise.all(
         batch.map(cat => api({ action: 'get_live_streams', ...(cat.category_id==null?{}:{category_id:String(cat.category_id)}) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
       );
@@ -172,29 +175,40 @@ id('login').onsubmit = async e => {
         }
       }
 
-      if (tvItems.length > 0 && account.open) {
-        state.server = server; save();
-        for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
-        lists.push({ name: 'Xtream · TV (' + tvItems.length + '+)', items: tvItems, xt: true });
-        listIndex = lists.length - 1;
-        lists[listIndex].name="Xtream · TV ("+tvItems.length+")"; load(listIndex);
-        pending=null;
-        account.close();
-      } else if (listIndex >= 0 && lists[listIndex]) {
-        lists[listIndex].name = 'Xtream · TV (' + tvItems.length + ')';
-        lists[listIndex].items = tvItems;
-      }
+      lists[listIndex].items = tvItems;
+      if(mode==='live'){current=tvItems[0]||demo.items[0];render()}
+      updateModeCounts();
     }
 
-    if (!tvItems.length) throw Error('empty');
-    if (listIndex >= 0) {
-      lists[listIndex].name="Xtream · TV ("+tvItems.length+")"; load(listIndex);
-      if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
+    async function collect(categoryAction, streamAction, target, typeLabel, mapItem){
+      let raw=await api({action:categoryAction}).catch(()=>[]);let categoryList=Array.isArray(raw)?raw:[];
+      if(!categoryList.length)categoryList=[{category_name:typeLabel+' general'}];
+      let entries=[];
+      for(let i=0;i<categoryList.length;i+=BATCH_SIZE){
+        if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
+        const batch=categoryList.slice(i,i+BATCH_SIZE);id('catalogStatus').textContent=`Cargando ${typeLabel} (${Math.min(i+BATCH_SIZE,categoryList.length)}/${categoryList.length})…`;
+        const results=await Promise.all(batch.map(cat=>api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})}).then(data=>({cat,data})).catch(()=>({cat,data:[]}))));
+        for(const {cat,data} of results)if(Array.isArray(data))for(const item of data){const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}
+      }
+      lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||demo.items[0];render()}
+      return entries.length;
     }
+    const userPath=encodeURIComponent(user),passPath=encodeURIComponent(password);
+    const movieCount=await collect('get_vod_categories','get_vod_streams','movies','películas',(c,cat,i)=>{
+      if(!/^\d+$/.test(String(c.stream_id)))return null;const ext=String(c.container_extension||'mp4').replace(/[^a-z0-9]/gi,'')||'mp4';
+      return{name:c.name||'Película '+(i+1),i,group:cat.category_name||'Películas',logo:c.stream_icon||'',xid:'xt-vod:'+server+':'+c.stream_id,url:server+'/movie/'+userPath+'/'+passPath+'/'+c.stream_id+'.'+ext};
+    });
+    const seriesCount=await collect('get_series_categories','get_series','series','series',(c,cat,i)=>{
+      if(!/^\d+$/.test(String(c.series_id)))return null;
+      return{name:c.name||'Serie '+(i+1),i,group:cat.category_name||'Series',logo:c.cover||c.cover_big||'',plot:c.plot||'',series:true,seriesId:c.series_id,xid:'xt-series:'+server+':'+c.series_id,url:server+'/series/'+userPath+'/'+passPath+'/'+c.series_id};
+    });
+    id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';
+    lists[listIndex].name='Xtream · Catálogo';load(listIndex);
+    if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
   } catch (err) {
     if (account.open) {
       issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'Error al descargar canales.');
-    }
+    }else id('catalogStatus').textContent=err.name==='AbortError'?'Carga interrumpida':'No se pudo completar el catálogo';
   } finally {
     loadingChannels=null;
     clearTimeout(timer);

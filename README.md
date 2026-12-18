@@ -12,11 +12,11 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[Descargar APK para Android](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.8/Ivory37-IPTV-1.0.8.apk) · Android 7 o posterior con WebView actualizado. La APK 1.0.10 usa cuentas Xtream Codes como único método para cargar canales. Muestra un diagnóstico de reproducción debajo del reproductor e identifica HLS incluso cuando el servidor entrega flujos con dirección `.ts`.
+[Descargar APK Android 1.0.15](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.15.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
-Conecta una cuenta Xtream Codes, filtra canales por categoría y guarda los favoritos con el corazón. La pantalla inicial muestra escenas de demostración. Necesitas una fuente propia para ver televisión.
+Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y series. Filtra cada catálogo por categoría y guarda favoritos. La pantalla inicial incluye escenas de demostración sin audio. Necesitas una fuente propia y autorizada para reproducir contenido.
 
 
 
@@ -24,7 +24,7 @@ Conecta una cuenta Xtream Codes, filtra canales por categoría y guarda los favo
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
-La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. En Android el acceso Xtream usa la conexión nativa de la aplicación para evitar que WebView las bloquee por CORS. La reproducción depende de los códecs del equipo. El botón VLC permite abrir el canal en VLC si lo tienes instalado.
+La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. En Android, Xtream usa la conexión nativa para evitar los bloqueos CORS de WebView. La reproducción depende de los códecs del dispositivo. Puedes abrir streams compatibles con VLC si lo tienes instalado.
 
 En iPhone o iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Linux x86-64, usa DEB para Debian o Ubuntu y RPM para Fedora. Para AppImage, activa el permiso de ejecución y abre el archivo.
 
