@@ -4,7 +4,11 @@ const srv=http.createServer((req,res)=>{
  if(u.pathname==='/index.m3u8')return res.end('#EXTM3U\npart.ts\n');
  if(u.pathname==='/part.ts')return res.end('segment');
  const a=u.searchParams.get('action')
- res.end(JSON.stringify(!a?{user_info:{auth:1,status:'Active'}}:a==='get_live_categories'?Array.from({length:8},(_,i)=>({category_id:i,category_name:'Cat '+i})):[{name:'Test',stream_id:Number(u.searchParams.get('category_id'))+1}]))
+ if(u.pathname==='/get.php')return res.end('#EXTM3U\n')
+ if(!a)return res.end(JSON.stringify({user_info:{auth:1,status:'Active'}}))
+ if(a==='get_live_categories')return res.end(JSON.stringify(Array.from({length:8},(_,i)=>({category_id:i,category_name:'Cat '+i}))))
+ if(a==='get_live_streams'){const category=u.searchParams.get('category_id');return res.end(JSON.stringify(category===null?[]:[{name:'Test',stream_id:Number(category)+1,category_id:Number(category)}]))}
+ res.end(JSON.stringify([]))
 })
 srv.listen(0,'127.0.0.1')
 const {app}=require('electron');
