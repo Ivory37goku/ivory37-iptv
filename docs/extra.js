@@ -130,6 +130,7 @@ id('login').onsubmit = async e => {
     if (!info || Number(info.auth) !== 1) throw Error('auth');
     if (info.status && info.status.toLowerCase() !== 'active') throw Error('Cuenta inactiva (' + info.status + ')');
 
+    catalogLoading=true;renderHome();
     state.server = server; save();
     for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
     lists.push({ name:'Xtream · Catálogo', items:[], movies:[], series:[], xt:true });
@@ -163,7 +164,7 @@ id('login').onsubmit = async e => {
         for (const c of s) {
           if (/^\d+$/.test(String(c.stream_id))) {
             tvItems.push({
-              name: c.name || 'Canal ' + (tvItems.length + 1),
+              name: c.name || c.title || c.stream_name || 'Canal ' + (tvItems.length + 1),
               i: tvItems.length,
               group: cat.category_name || 'TV General',
               logo: c.stream_icon || '',
@@ -196,16 +197,17 @@ id('login').onsubmit = async e => {
     const userPath=encodeURIComponent(user),passPath=encodeURIComponent(password);
     const movieCount=await collect('get_vod_categories','get_vod_streams','movies','películas',(c,cat,i)=>{
       if(!/^\d+$/.test(String(c.stream_id)))return null;const ext=String(c.container_extension||'mp4').replace(/[^a-z0-9]/gi,'')||'mp4';
-      return{name:c.name||'Película '+(i+1),i,group:cat.category_name||'Películas',logo:c.stream_icon||'',xid:'xt-vod:'+server+':'+c.stream_id,url:server+'/movie/'+userPath+'/'+passPath+'/'+c.stream_id+'.'+ext};
+      return{name:c.name||c.title||c.stream_name||'Película '+(i+1),i,group:cat.category_name||'Películas',logo:c.stream_icon||'',xid:'xt-vod:'+server+':'+c.stream_id,url:server+'/movie/'+userPath+'/'+passPath+'/'+c.stream_id+'.'+ext};
     });
     const seriesCount=await collect('get_series_categories','get_series','series','series',(c,cat,i)=>{
       if(!/^\d+$/.test(String(c.series_id)))return null;
-      return{name:c.name||'Serie '+(i+1),i,group:cat.category_name||'Series',logo:c.cover||c.cover_big||'',plot:c.plot||'',series:true,seriesId:c.series_id,xid:'xt-series:'+server+':'+c.series_id,url:server+'/series/'+userPath+'/'+passPath+'/'+c.series_id};
+      return{name:c.name||c.title||c.series_name||'Serie '+(i+1),i,group:cat.category_name||'Series',logo:c.cover||c.cover_big||'',plot:c.plot||'',series:true,seriesId:c.series_id,xid:'xt-series:'+server+':'+c.series_id,url:server+'/series/'+userPath+'/'+passPath+'/'+c.series_id};
     });
-    id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';
+    catalogLoading=false;id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';updateModeCounts();
     lists[listIndex].name='Xtream · Catálogo';load(listIndex);
     if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
   } catch (err) {
+    catalogLoading=false;renderHome();
     if (account.open) {
       issue.textContent = err.name === 'AbortError' ? 'Tiempo agotado.' : err.message === 'auth' ? 'Usuario o contraseña incorrectos.' : err.message === 'empty' ? 'La cuenta no tiene canales.' : (err.message || 'Error al descargar canales.');
     }else id('catalogStatus').textContent=err.name==='AbortError'?'Carga interrumpida':'No se pudo completar el catálogo';
@@ -249,5 +251,6 @@ try {
 let promptInstall;
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); promptInstall = event; });
 id('install').onclick = async () => { if (promptInstall){ await promptInstall.prompt(); promptInstall = null; } else id('help').showModal(); };
+id('catalogInstall').onclick=()=>id('install').click();
 if (!nativeApp && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 load(lists.length - 1);
