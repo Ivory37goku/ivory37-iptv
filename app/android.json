@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.23.apk",
-  "sha256": "77999e32c01a47324457f095a46b22d60d4682cb31f9ff3bb883d322a256a713",
-  "notes": "Tarjetas de inicio con imágenes limpias, sin rótulos sobre la ilustración. Pantalla completa Android inmersiva; toca para mostrar temporalmente las barras del sistema."
+  "file": "Ivory37-IPTV-1.0.24.apk",
+  "sha256": "f71be3d73c9c936e51dd80ccb493e93ebc01dca583d874f55f6fe84c4cc6602f",
+  "notes": "Pantalla completa nativa en Android: barras ocultas y visibles brevemente al tocar. Xtream Live cambia automáticamente entre MPEG-TS y HLS si el formato inicial falla, para mejorar compatibilidad con canales FHD."
 }

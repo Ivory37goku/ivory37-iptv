@@ -23,6 +23,7 @@ public class Player extends Activity {
     private boolean immersiveVideo;
     private int priorOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private int priorSystemUiVisibility;
+    private int priorCutoutMode;
     private static final int IMMERSIVE_FLAGS = View.SYSTEM_UI_FLAG_FULLSCREEN
         | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -41,6 +42,37 @@ public class Player extends Activity {
         } else {
             getWindow().getDecorView().setSystemUiVisibility(hidden ? IMMERSIVE_FLAGS : priorSystemUiVisibility);
         }
+    }
+
+    private void enterImmersiveVideo() {
+        if (!immersiveVideo) {
+            priorOrientation = getRequestedOrientation();
+            priorSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                priorCutoutMode = getWindow().getAttributes().layoutInDisplayCutoutMode;
+                getWindow().getAttributes().layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
+            immersiveVideo = true;
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            frame.setPadding(0, 0, 0, 0);
+        }
+        setSystemBarsHidden(true);
+    }
+
+    private void leaveImmersiveVideo() {
+        if (!immersiveVideo) return;
+        immersiveVideo = false;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.show(WindowInsets.Type.systemBars());
+        }
+        getWindow().getDecorView().setSystemUiVisibility(priorSystemUiVisibility);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode = priorCutoutMode;
+        }
+        setRequestedOrientation(priorOrientation);
+        frame.requestApplyInsets();
     }
 
     @Override public void onCreate(Bundle state) {
@@ -94,17 +126,8 @@ public class Player extends Activity {
             }
             @Override public void onShowCustomView(View view, CustomViewCallback cb) {
                 if (video != null) { cb.onCustomViewHidden(); return; }
-                priorOrientation = getRequestedOrientation();
-                priorSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
-                immersiveVideo = true;
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    getWindow().getAttributes().layoutInDisplayCutoutMode =
-                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                }
-                setSystemBarsHidden(true);
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                enterImmersiveVideo();
                 video = view; closeVideo = cb;
-                frame.setPadding(0, 0, 0, 0);
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -1, Gravity.TOP | Gravity.LEFT);
                 params.setMargins(0, 0, 0, 0);
                 frame.addView(view, params);
@@ -125,6 +148,12 @@ public class Player extends Activity {
         @JavascriptInterface public void setSystemBarsVisible(boolean visible) {
             runOnUiThread(() -> {
                 if (immersiveVideo) setSystemBarsHidden(!visible);
+            });
+        }
+        @JavascriptInterface public void setImmersiveVideo(boolean immersive) {
+            runOnUiThread(() -> {
+                if (immersive) enterImmersiveVideo();
+                else leaveImmersiveVideo();
             });
         }
         @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
@@ -285,18 +314,7 @@ public class Player extends Activity {
     private void exitVideo() {
         if (video == null) return;
         frame.removeView(video); video = null; web.setVisibility(View.VISIBLE);
-        immersiveVideo = false;
-        if (android.os.Build.VERSION.SDK_INT >= 35) frame.requestApplyInsets();
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            getWindow().getAttributes().layoutInDisplayCutoutMode =
-                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
-        }
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) controller.show(WindowInsets.Type.systemBars());
-        }
-        getWindow().getDecorView().setSystemUiVisibility(priorSystemUiVisibility);
-        setRequestedOrientation(priorOrientation);
+        leaveImmersiveVideo();
         if (closeVideo != null) { closeVideo.onCustomViewHidden(); closeVideo = null; }
     }
     @Override protected void onActivityResult(int code, int result, Intent data) {
@@ -307,7 +325,11 @@ public class Player extends Activity {
             picker = null;
         }
     }
-    @Override public void onBackPressed() { if (video != null) exitVideo(); else super.onBackPressed(); }
+    @Override public void onBackPressed() {
+        if (video != null) exitVideo();
+        else if (immersiveVideo) web.evaluateJavascript("window.exitNativeFullscreenFromAndroid?.()", null);
+        else super.onBackPressed();
+    }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
