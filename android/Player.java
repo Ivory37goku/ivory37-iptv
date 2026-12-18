@@ -104,6 +104,12 @@ public class Player extends Activity {
     }
     private static final String ORIGIN="https://appassets.androidplatform.net/";
     private final class NativeNetwork {
+        @JavascriptInterface public void setKeepScreenOn(boolean keep) {
+            runOnUiThread(() -> {
+                if (keep) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
         @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;
             try {

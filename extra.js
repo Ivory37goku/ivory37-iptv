@@ -149,7 +149,7 @@ id('login').onsubmit = async e => {
       const sortedCats=[...cats].sort((a,b)=>{const an=String(a.category_name||'').toLowerCase(),bn=String(b.category_name||'').toLowerCase();const aEs=/\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(an)?0:1;const bEs=/\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(bn)?0:1;return aEs-bEs});
       for(let i=0;i<sortedCats.length;i++){if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');const cat=sortedCats[i];id('catalogStatus').textContent=`Cargando TV (${i+1}/${sortedCats.length})…`;try{const streams=await api({action:'get_live_streams',...(cat.category_id==null?{}:{category_id:String(cat.category_id)})});mapLive(streams,cat.category_name)}catch{}}
     }
-    lists[listIndex].items=tvItems;if(tvItems.length)delete catalogProblems.live;else catalogProblems.live='No se pudieron leer canales de TV en vivo';if(mode==='live'){current=tvItems[0]||demo.items[0];render()}updateModeCounts();
+    lists[listIndex].items=tvItems;if(tvItems.length)delete catalogProblems.live;else catalogProblems.live='No se pudieron leer canales de TV en vivo';if(mode==='live'){current=tvItems[0]||null;render()}updateModeCounts();
 
     async function collect(categoryAction, streamAction, target, typeLabel, mapItem){
       let rawCategories,categoryIssue='',failures=0;
@@ -164,7 +164,7 @@ id('login').onsubmit = async e => {
         for(const cat of categoryList){if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');try{const data=await api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})});if(Array.isArray(data))append(data,cat);else if(data?.error)failures++}catch{failures++}}
       }
       if(entries.length)delete catalogProblems[target];else if(failures)catalogProblems[target]=`Falló ${failures} consulta${failures===1?'':'s'} al cargar ${typeLabel}`;else delete catalogProblems[target];
-      lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||demo.items[0];render()}
+      lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||null;render()}
       return entries.length;
     }
     const userPath=encodeURIComponent(user),passPath=encodeURIComponent(password);

@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.21.apk",
-  "sha256": "01fad6ed4871231042d1701577138bec6868abbadf2b9b75f807caf53b5c258e",
-  "notes": "Reproducción Android: stream HTTP ligado a su conexión hasta cerrar, sin timeout de lectura fijo y búfer MPEG-TS en vivo ajustado."
+  "file": "Ivory37-IPTV-1.0.22.apk",
+  "sha256": "960b9f4d45006d1c06287e2c5975ae6afe22f72fb28444898370eff593649dc4",
+  "notes": "Interfaz sin catálogos de demostración ni etiquetas de icono sin resolver. Canales en vivo sin timeout de lectura: bloqueo de pantalla durante la reproducción y reconexión automática tras cortes hasta pausar o cambiar de canal."
 }

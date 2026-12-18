@@ -1,14 +1,15 @@
-const {app, BrowserWindow, protocol, session, Menu} = require('electron');
+const {app, BrowserWindow, protocol, session, Menu, powerSaveBlocker} = require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const pkg=require('./package.json');
 const root=path.join(__dirname,'ui');
 const origin='ivory://app/';
-const types={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',png:'image/png',woff2:'font/woff2',otf:'font/otf',wasm:'application/wasm',zip:'application/zip',webmanifest:'application/manifest+json'};
+const types={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',png:'image/png',woff2:'font/woff2',otf:'font/otf',webp:'image/webp',wasm:'application/wasm',zip:'application/zip',webmanifest:'application/manifest+json'};
 app.setName(pkg.build.productName);
 app.setAppUserModelId(pkg.build.appId);
 protocol.registerSchemesAsPrivileged([{scheme:'ivory',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
-let win;
+let win;let keepAwakeId=null;
+require('electron').ipcMain.handle('ivory-keep-awake',(event,keep)=>{if(!win||event.sender!==win.webContents)return false;if(keep&&keepAwakeId===null)keepAwakeId=powerSaveBlocker.start('prevent-display-sleep');else if(!keep&&keepAwakeId!==null){powerSaveBlocker.stop(keepAwakeId);keepAwakeId=null}return true});
 if(!app.requestSingleInstanceLock())app.quit();
 else {
  app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
@@ -19,7 +20,7 @@ else {
     try{return await stream(url,request)}catch{return new Response('Fuente no disponible',{status:502})}
    }
    const name=url.pathname.slice(1)||'index.html';
-   if(url.host!=='app'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name))return new Response(null,{status:404});
+   if(url.host!=='app'||!/^(?:[a-zA-Z0-9][a-zA-Z0-9._-]*|characters\/(?:goku|vegeta|gohan)\.webp)$/.test(name))return new Response(null,{status:404});
    try{
     const content=await fs.readFile(path.join(root,name));
     return new Response(content,{headers:{'Content-Type':types[name.split('.').pop()]||'application/octet-stream'}});
@@ -84,7 +85,6 @@ async function stream(url,request){
   const client=target.protocol==='https:'?https:http;
   const res=await new Promise((resolve,reject)=>{
    const req=client.get(proxy||target,proxy?{path:target.href,headers:{...headers,Host:target.host}}:{headers},resolve);
-   req.setTimeout(45000,()=>req.destroy(new Error('Tiempo agotado')));
    req.on('error',reject);
   });
   if(res.statusCode>=300&&res.statusCode<400&&res.headers.location){

@@ -14,7 +14,7 @@ module.exports=async win=>{
  const name=app.getName();
  const end=Date.now()+18000;
  while(Date.now()<end){
-  if(await test("!!document.querySelector('.channel,.producto,#run:enabled')"))break;
+  if(await test("!!document.querySelector('.channel,.producto,#run:enabled,#xtream')"))break;
   await new Promise(r=>setTimeout(r,300));
  }
  const result=await test(`(async()=>{
@@ -23,7 +23,9 @@ module.exports=async win=>{
    document.querySelectorAll('.producto >summary')[2].click();
    return document.querySelector('.producto[open]').dataset.app
   }
-  if(document.querySelector('.channel')){
+  if(document.querySelector('#xtream')){
+    if([...document.querySelectorAll('[data-i]')].some(e=>e.textContent.startsWith('undefined')))throw Error('Missing icon');
+    if(document.body.innerText.includes('Anime Horizon'))throw Error('Demo channels should not be shown');
     document.querySelector('#xtream').click();
     if(!document.querySelector('dialog[open]'))throw Error('login');
     const base='http://127.0.0.1:${srv.address().port}';
