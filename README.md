@@ -12,7 +12,7 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[Descargar APK Android 1.0.22](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.22.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
+[Descargar APK Android 1.0.23](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/Ivory37-IPTV-1.0.23.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -24,7 +24,7 @@ Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y se
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
-La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. En Android, Xtream y los streams usan la conexión nativa para evitar los bloqueos CORS; la conexión no tiene timeout de lectura, la pantalla permanece activa y el canal en vivo se reconecta tras cortes hasta que pulses pausa o cambies de canal. La lista inicial ya no muestra canales de demostración. La reproducción depende de los códecs del dispositivo. Puedes abrir streams compatibles con VLC si lo tienes instalado.
+La APK y los cuatro formatos de escritorio incluyen el mismo icono, reproductor HLS y soporte MPEG-TS. En Android, Xtream y los streams usan la conexión nativa para evitar los bloqueos CORS; la conexión no tiene timeout de lectura, la pantalla permanece activa y el canal en vivo se reconecta tras cortes hasta que pulses pausa o cambies de canal. El modo de pantalla completa oculta las barras del sistema y las muestra brevemente al tocar la pantalla. Las tarjetas de inicio muestran solo las ilustraciones de Goku, Vegeta y Gohan. La lista inicial ya no muestra canales de demostración. La reproducción depende de los códecs del dispositivo. Puedes abrir streams compatibles con VLC si lo tienes instalado.
 
 En iPhone o iPad, abre la web en Safari y elige **Compartir → Añadir a pantalla de inicio**. En Linux x86-64, usa DEB para Debian o Ubuntu y RPM para Fedora. Para AppImage, activa el permiso de ejecución y abre el archivo.
 
