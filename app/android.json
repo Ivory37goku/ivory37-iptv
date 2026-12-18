@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.17.apk",
-  "sha256": "dc357bea8825fe021da2a5c87dc37dc4422c8fba77fd4b6927c64fde9a2d504d",
-  "notes": "Portada con imágenes distintas de Goku, Vegeta y Gohan; los catálogos mantienen el aviso cuando el proveedor no devuelve VOD/series y muestran errores de consulta."
+  "file": "Ivory37-IPTV-1.0.18.apk",
+  "sha256": "96720fcf3fbca7c65f14a704abdfbb443a0d163406d75dff54817b3dc4eebe1d",
+  "notes": "Portada Android con imágenes verificadas de Goku, Vegeta y Gohan; carga correcta de recursos anidados y sin texto sobrante en el pie."
 }

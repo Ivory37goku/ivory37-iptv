@@ -180,11 +180,14 @@ public class Player extends Activity {
             return new WebResourceResponse("text/plain","UTF-8",204,"No Content",cors,new ByteArrayInputStream(new byte[0]));
         }
         if(!name.equals("api")&&!name.equals("p")){
-            if(!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))throw new IOException();
+            boolean characterAsset=name.matches("characters/(goku|vegeta|gohan)\\.webp");
+            if(!characterAsset&&!name.matches("[a-zA-Z0-9][a-zA-Z0-9._-]*"))throw new IOException();
             String mime=URLConnection.guessContentTypeFromName(name);
             if(name.endsWith(".js"))mime="application/javascript";
             if(name.endsWith(".css"))mime="text/css";
-            return new WebResourceResponse(mime==null?"application/octet-stream":mime,"UTF-8",getAssets().open(name));
+            if(name.endsWith(".webp"))mime="image/webp";
+            boolean text=mime!=null&&(mime.startsWith("text/")||mime.equals("application/javascript"));
+            return new WebResourceResponse(mime==null?"application/octet-stream":mime,text?"UTF-8":null,getAssets().open(name));
         }
         URL url=new URL(uri.getQueryParameter("u"));
         for(int i=0;i<9;i++){
