@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.20.apk",
-  "sha256": "d14d6bdc8d9d11efbd78171e5c46ea1b32a74a7c96cdce9934567dd7a6543a97",
-  "notes": "Carga global de Xtream, respaldo por categorías y recuperación de películas/series desde M3U Plus; límite de respuesta Android 32 MB y rótulo “TV en vivo”."
+  "file": "Ivory37-IPTV-1.0.21.apk",
+  "sha256": "01fad6ed4871231042d1701577138bec6868abbadf2b9b75f807caf53b5c258e",
+  "notes": "Reproducción Android: stream HTTP ligado a su conexión hasta cerrar, sin timeout de lectura fijo y búfer MPEG-TS en vivo ajustado."
 }

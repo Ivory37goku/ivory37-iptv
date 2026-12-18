@@ -202,7 +202,10 @@ public class Player extends Activity {
             }
             HttpURLConnection conn=(HttpURLConnection)url.openConnection(proxy);
             conn.setInstanceFollowRedirects(false);
-            conn.setConnectTimeout(15000);conn.setReadTimeout(45000);
+            // Live streams may remain open indefinitely and can pause between chunks.
+            // A finite read timeout here turns a healthy IPTV stream into a silent
+            // disconnect while WebView is still consuming the response.
+            conn.setConnectTimeout(15000);conn.setReadTimeout(0);
             conn.setRequestProperty("Accept-Encoding","identity");
             String[] params={"ua","ref","org"},keys={"User-Agent","Referer","Origin"};
             for(int j=0;j<3;j++){
@@ -244,7 +247,15 @@ public class Player extends Activity {
                 data=new ByteArrayInputStream(body.toString().getBytes("UTF-8"));mime="application/vnd.apple.mpegurl";
             }else for(String k:new String[]{"Content-Length","Content-Range","Accept-Ranges"})
                 if(conn.getHeaderField(k)!=null)headers.put(k,conn.getHeaderField(k));
-            return new WebResourceResponse(mime,null,code,code<400?"OK":"Error",headers,data);
+            // Keep the HttpURLConnection alive for the lifetime of the body stream;
+            // disconnecting it as soon as the response returns truncates long streams.
+            InputStream responseStream=data;
+            InputStream ownedStream=new FilterInputStream(responseStream){
+                @Override public void close()throws IOException{
+                    try{super.close();}finally{conn.disconnect();}
+                }
+            };
+            return new WebResourceResponse(mime,null,code,code<400?"OK":"Error",headers,ownedStream);
         }
         throw new IOException();
     }
