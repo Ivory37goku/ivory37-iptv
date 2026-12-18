@@ -163,6 +163,7 @@ id('login').onsubmit = async e => {
               name: c.name || 'Canal ' + (tvItems.length + 1),
               i: tvItems.length,
               group: cat.category_name || 'TV General',
+              logo: c.stream_icon || '',
               xid: 'xt-live:' + server + ':' + c.stream_id,
               hls: false,
               url: server + '/live/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + c.stream_id + '.ts'
