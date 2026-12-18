@@ -1,9 +1,9 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
 <!-- inicio estable -->
-**[Última versión estable · v1.0.11](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+**[Última versión estable · v1.0.12](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.11/Ivory37-IPTV-1.0.22.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.11/ivory37-iptv-1.0.11-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.11/ivory37-iptv-1.0.11-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.11/ivory37-iptv-1.0.11-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.11/ivory37-iptv-1.0.11-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/Ivory37-IPTV-1.0.23.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.AppImage)
 <!-- fin estable -->
 
 En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz incluida. Elige EXE para Windows x64. Para Linux x64 tienes DEB, RPM y AppImage.
@@ -20,7 +20,7 @@ Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y se
 
 
 
-## Descargas por plataforma · 1.0.11
+## Descargas por plataforma · 1.0.12
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 

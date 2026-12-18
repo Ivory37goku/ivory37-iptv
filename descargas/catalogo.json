@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v1.0.12",
+      "published_at": "2026-12-18T21:42:38Z",
+      "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nTarjetas de inicio con imágenes limpias, sin rótulos sobre la ilustración. Pantalla completa Android inmersiva; toca para mostrar temporalmente las barras del sistema.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.12-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.12-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.12-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.12-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/ivory37-iptv-1.0.12-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-1.0.23.apk",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.12/Ivory37-IPTV-1.0.23.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v1.0.11",
       "published_at": "2026-12-18T21:19:56Z",
       "body": "Aplicaciones de escritorio con ventana propia, icono y recursos incluidos. No requieren abrir el navegador ni iniciar un servidor local.\n\nInterfaz sin catálogos de demostración ni etiquetas de icono sin resolver. Canales en vivo sin timeout de lectura: bloqueo de pantalla durante la reproducción y reconexión automática tras cortes hasta pausar o cambiar de canal.",
