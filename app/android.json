@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.22.apk",
-  "sha256": "960b9f4d45006d1c06287e2c5975ae6afe22f72fb28444898370eff593649dc4",
-  "notes": "Interfaz sin catálogos de demostración ni etiquetas de icono sin resolver. Canales en vivo sin timeout de lectura: bloqueo de pantalla durante la reproducción y reconexión automática tras cortes hasta pausar o cambiar de canal."
+  "file": "Ivory37-IPTV-1.0.23.apk",
+  "sha256": "77999e32c01a47324457f095a46b22d60d4682cb31f9ff3bb883d322a256a713",
+  "notes": "Tarjetas de inicio con imágenes limpias, sin rótulos sobre la ilustración. Pantalla completa Android inmersiva; toca para mostrar temporalmente las barras del sistema."
 }
