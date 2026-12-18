@@ -10,10 +10,15 @@ docs=pathlib.Path('docs')
 docs.mkdir(exist_ok=True)
 for f in ['logo.png','sky.png','name.otf','manrope.woff2','style.css','extra.js','sw.js','manifest.webmanifest','hls.min.js','mpegts.min.js']:
  copyfile(f,docs/f)
+(docs/'characters').mkdir(exist_ok=True)
+for character in ['goku','vegeta','gohan']:
+ copyfile(f'assets/characters/{character}.webp',docs/f'characters/{character}.webp')
 for size in [192,512]:
  copyfile(f'branding/{size}.png',docs/f'{size}.png')
 (docs/'index.html').write_text(s)
 s=s.replace('<link rel="stylesheet" href="style.css">','<style>'+read('style.css')+'</style>').replace('<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="192.png">','').replace('<script src="extra.js"></script>','<script>'+read('extra.js').replace("if('serviceWorker' in navigator","if(false")+'</script>')
+for character in ['goku','vegeta','gohan']:
+ s=s.replace(f'characters/{character}.webp','data:image/webp;base64,'+base64.b64encode(pathlib.Path(f'assets/characters/{character}.webp').read_bytes()).decode())
 for p,m in [('logo.png','image/png'),('sky.png','image/png'),('name.otf','font/otf'),('manrope.woff2','font/woff2')]:
  s=s.replace(p,'data:'+m+';base64,'+base64.b64encode(pathlib.Path(p).read_bytes()).decode())
 s=s.replace('<script src="hls.min.js"></script>','<script>'+read('hls.min.js').replace('</script','<\\/script')+'\n</script>')

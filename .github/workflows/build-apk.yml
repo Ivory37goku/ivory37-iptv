@@ -16,8 +16,8 @@ jobs:
           echo "$(jq -r .sha256 app/android.json)  $apk" | sha256sum -c -
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs "$apk" | grep -F 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3
           unzip -p "$apk" assets/extra.js | grep -q "IvoryNetwork.fetch"
-          for f in index.html hls.min.js mpegts.min.js 512.png; do unzip -p "$apk" assets/$f | cmp - docs/$f; done
+          for f in index.html hls.min.js mpegts.min.js 512.png characters/goku.webp characters/vegeta.webp characters/gohan.webp; do unzip -p "$apk" assets/$f | cmp - docs/$f; done
       - uses: actions/upload-artifact@v4
         with:
           name: IPTV-Android
-          path: descargas/Ivory37-IPTV-1.0.16.apk
+          path: descargas/Ivory37-IPTV-1.0.17.apk

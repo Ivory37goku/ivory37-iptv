@@ -130,7 +130,7 @@ id('login').onsubmit = async e => {
     if (!info || Number(info.auth) !== 1) throw Error('auth');
     if (info.status && info.status.toLowerCase() !== 'active') throw Error('Cuenta inactiva (' + info.status + ')');
 
-    catalogLoading=true;renderHome();
+    catalogProblems={};catalogLoading=true;renderHome();
     state.server = server; save();
     for (let k = lists.length - 1; k >= 0; k--) if (lists[k].xt) lists.splice(k, 1);
     lists.push({ name:'Xtream · Catálogo', items:[], movies:[], series:[], xt:true });
@@ -182,15 +182,19 @@ id('login').onsubmit = async e => {
     }
 
     async function collect(categoryAction, streamAction, target, typeLabel, mapItem){
-      let raw=await api({action:categoryAction}).catch(()=>[]);let categoryList=Array.isArray(raw)?raw:[];
+      let raw;
+      try{raw=await api({action:categoryAction})}catch(e){catalogProblems[target]=e.message||'No se pudo consultar el catálogo';lists[listIndex][target]=[];updateModeCounts();return 0}
+      if(!Array.isArray(raw)&&raw?.error){catalogProblems[target]=String(raw.error);lists[listIndex][target]=[];updateModeCounts();return 0}
+      let categoryList=Array.isArray(raw)?raw:[];
       if(!categoryList.length)categoryList=[{category_name:typeLabel+' general'}];
-      let entries=[];
+      let entries=[],failures=0;
       for(let i=0;i<categoryList.length;i+=BATCH_SIZE){
         if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
         const batch=categoryList.slice(i,i+BATCH_SIZE);id('catalogStatus').textContent=`Cargando ${typeLabel} (${Math.min(i+BATCH_SIZE,categoryList.length)}/${categoryList.length})…`;
-        const results=await Promise.all(batch.map(cat=>api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})}).then(data=>({cat,data})).catch(()=>({cat,data:[]}))));
-        for(const {cat,data} of results)if(Array.isArray(data))for(const item of data){const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}
+        const results=await Promise.all(batch.map(cat=>api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})}).then(data=>({cat,data})).catch(error=>({cat,data:[],error}))));
+        for(const {cat,data,error} of results){if(error){failures++;continue}if(Array.isArray(data))for(const item of data){const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}else if(data?.error)failures++}
       }
+      if(entries.length)delete catalogProblems[target];else if(failures)catalogProblems[target]=`Falló ${failures} consulta${failures===1?'':'s'} al cargar ${typeLabel}`;else delete catalogProblems[target];
       lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||demo.items[0];render()}
       return entries.length;
     }
