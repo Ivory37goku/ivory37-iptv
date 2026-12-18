@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.19.apk",
-  "sha256": "a2c9a788142a84ace9fa0fb886b827f298c6d12ea0c0236310ce7114f7d401f8",
-  "notes": "Detecta caché Android antigua sin VOD y pide reconectar al abrir Películas o Series; prueba lectura global de streams y usa “TV en vivo” en el catálogo."
+  "file": "Ivory37-IPTV-1.0.20.apk",
+  "sha256": "5cb9bb9f3c9990a95ed9195be4e0fce6dd357a126c95aa815c4e4e2f2e53a82c",
+  "notes": "Carga global de Xtream, respaldo por categorías y recuperación de películas/series desde M3U Plus; límite de respuesta Android 32 MB y rótulo “TV en vivo”."
 }

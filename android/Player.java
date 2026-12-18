@@ -158,8 +158,10 @@ public class Player extends Activity {
                 InputStream stream=code>=400?conn.getErrorStream():conn.getInputStream();
                 if(stream==null)stream=new ByteArrayInputStream(new byte[0]);
                 if("gzip".equalsIgnoreCase(conn.getHeaderField("Content-Encoding")))stream=new GZIPInputStream(stream);
+                final int maxResponseBytes=32_000_000;
+                long declaredLength=conn.getContentLengthLong();if(declaredLength>maxResponseBytes)throw new IOException("La respuesta del servicio supera 32 MB");
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buffer=new byte[16384];int count;
-                while((count=stream.read(buffer))!=-1){if(bytes.size()+count>12_000_000)throw new IOException("La respuesta del servicio supera 12 MB");bytes.write(buffer,0,count);}
+                while((count=stream.read(buffer))!=-1){if(bytes.size()+count>maxResponseBytes)throw new IOException("La respuesta del servicio supera 32 MB");bytes.write(buffer,0,count);}
                 JSONObject result=new JSONObject();result.put("status",code);result.put("url",conn.getURL().toString());result.put("body",bytes.toString("UTF-8"));
                 result.put("type",conn.getContentType()==null?"text/plain; charset=utf-8":conn.getContentType());
                 return result.toString();

@@ -141,78 +141,68 @@ id('login').onsubmit = async e => {
 
     const cats = Array.isArray(rawCats) ? rawCats : [];
     if(!cats.length)cats.push({category_name:"TV General"});
-    const sortedCats = [...cats].sort((a, b) => {
-      const an = String(a.category_name || '').toLowerCase();
-      const bn = String(b.category_name || '').toLowerCase();
-      const aEs = /\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(an) ? 0 : 1;
-      const bEs = /\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(bn) ? 0 : 1;
-      return aEs - bEs;
-    });
-
     let tvItems = [];
-    const BATCH_SIZE = 6;
-
-    for (let i = 0; i < sortedCats.length; i += BATCH_SIZE) {
-      if (controller.signal.aborted) return;
-      const batch = sortedCats.slice(i, i + BATCH_SIZE);
-      id('catalogStatus').textContent = `Cargando TV (${Math.min(i + BATCH_SIZE, sortedCats.length)}/${sortedCats.length})…`;
-      const results = await Promise.all(
-        batch.map(cat => api({ action: 'get_live_streams', ...(cat.category_id==null?{}:{category_id:String(cat.category_id)}) }).then(s => ({ cat, s })).catch(() => ({ cat, s: [] })))
-      );
-
-      if(controller.signal.aborted)return;
-      for (const { cat, s } of results) {
-        if (!Array.isArray(s)) continue;
-        for (const c of s) {
-          if (/^\d+$/.test(String(c.stream_id))) {
-            tvItems.push({
-              name: c.name || c.title || c.stream_name || 'Canal ' + (tvItems.length + 1),
-              i: tvItems.length,
-              group: cat.category_name || 'TV General',
-              logo: c.stream_icon || '',
-              xid: 'xt-live:' + server + ':' + c.stream_id,
-              hls: false,
-              url: server + '/live/' + encodeURIComponent(user) + '/' + encodeURIComponent(password) + '/' + c.stream_id + '.ts'
-            });
-          }
-        }
-      }
-
-      lists[listIndex].items = tvItems;
-      if(mode==='live'){current=tvItems[0]||demo.items[0];render()}
-      updateModeCounts();
+    const categoryNames=new Map(cats.filter(c=>c.category_id!=null).map(c=>[String(c.category_id),c.category_name||'TV General']));
+    const mapLive=(streams,catName)=>{if(!Array.isArray(streams))return;for(const c of streams){if(/^\d+$/.test(String(c.stream_id)))tvItems.push({name:c.name||c.title||c.stream_name||'Canal '+(tvItems.length+1),i:tvItems.length,group:catName||categoryNames.get(String(c.category_id))||'TV General',logo:c.stream_icon||'',xid:'xt-live:'+server+':'+c.stream_id,hls:false,url:server+'/live/'+encodeURIComponent(user)+'/'+encodeURIComponent(password)+'/'+c.stream_id+'.ts'})}};
+    try{const allLive=await api({action:'get_live_streams'});if(Array.isArray(allLive))mapLive(allLive,'')}catch{}
+    if(!tvItems.length){
+      const sortedCats=[...cats].sort((a,b)=>{const an=String(a.category_name||'').toLowerCase(),bn=String(b.category_name||'').toLowerCase();const aEs=/\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(an)?0:1;const bEs=/\b(es|esp|spain|españa|tdt|movistar|laliga|dazn)\b/.test(bn)?0:1;return aEs-bEs});
+      for(let i=0;i<sortedCats.length;i++){if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');const cat=sortedCats[i];id('catalogStatus').textContent=`Cargando TV (${i+1}/${sortedCats.length})…`;try{const streams=await api({action:'get_live_streams',...(cat.category_id==null?{}:{category_id:String(cat.category_id)})});mapLive(streams,cat.category_name)}catch{}}
     }
+    lists[listIndex].items=tvItems;if(tvItems.length)delete catalogProblems.live;else catalogProblems.live='No se pudieron leer canales de TV en vivo';if(mode==='live'){current=tvItems[0]||demo.items[0];render()}updateModeCounts();
 
     async function collect(categoryAction, streamAction, target, typeLabel, mapItem){
-      let raw,categoryIssue='';
-      try{raw=await api({action:categoryAction})}catch(e){categoryIssue=e.message||'No se pudo consultar las categorías'}
-      if(!Array.isArray(raw)&&raw?.error)categoryIssue=String(raw.error);
-      let categoryList=Array.isArray(raw)?raw:[];
-      if(!categoryList.length)categoryList=[{category_name:typeLabel+' general'}];
-      let entries=[],failures=categoryIssue?1:0;
-      for(let i=0;i<categoryList.length;i+=BATCH_SIZE){
-        if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');
-        const batch=categoryList.slice(i,i+BATCH_SIZE);id('catalogStatus').textContent=`Cargando ${typeLabel} (${Math.min(i+BATCH_SIZE,categoryList.length)}/${categoryList.length})…`;
-        const results=await Promise.all(batch.map(cat=>api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})}).then(data=>({cat,data})).catch(error=>({cat,data:[],error}))));
-        for(const {cat,data,error} of results){if(error){failures++;continue}if(Array.isArray(data))for(const item of data){const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}else if(data?.error)failures++}
-      }
-      if(!entries.length){
-        try{const all=await api({action:streamAction});if(Array.isArray(all))for(const item of all){const mapped=mapItem(item,{category_name:typeLabel+' general'},entries.length);if(mapped)entries.push(mapped)}else if(all?.error)failures++}catch{failures++}
+      let rawCategories,categoryIssue='',failures=0;
+      try{rawCategories=await api({action:categoryAction})}catch(e){categoryIssue=e.message||'No se pudieron consultar categorías';failures++}
+      if(!Array.isArray(rawCategories)&&rawCategories?.error){categoryIssue=String(rawCategories.error);failures++}
+      const categoryList=Array.isArray(rawCategories)?rawCategories:[];
+      const categoryById=new Map(categoryList.filter(c=>c.category_id!=null).map(c=>[String(c.category_id),c]));
+      const entries=[];
+      const append=(data,fallbackCat)=>{if(!Array.isArray(data))return;for(const item of data){const cat=categoryById.get(String(item.category_id))||fallbackCat||{};const mapped=mapItem(item,cat,entries.length);if(mapped)entries.push(mapped)}};
+      try{const all=await api({action:streamAction});if(Array.isArray(all))append(all,{category_name:typeLabel+' general'});else if(all?.error)failures++}catch{failures++}
+      if(!entries.length&&categoryList.length){
+        for(const cat of categoryList){if(controller.signal.aborted)throw new DOMException('Aborted','AbortError');try{const data=await api({action:streamAction,...(cat.category_id==null?{}:{category_id:String(cat.category_id)})});if(Array.isArray(data))append(data,cat);else if(data?.error)failures++}catch{failures++}}
       }
       if(entries.length)delete catalogProblems[target];else if(failures)catalogProblems[target]=`Falló ${failures} consulta${failures===1?'':'s'} al cargar ${typeLabel}`;else delete catalogProblems[target];
       lists[listIndex][target]=entries;updateModeCounts();if(mode===target){groups.replaceChildren(new Option('Todas las categorías',''),...[...new Set(entries.map(c=>c.group))].map(g=>new Option(g,g)));current=entries[0]||demo.items[0];render()}
       return entries.length;
     }
     const userPath=encodeURIComponent(user),passPath=encodeURIComponent(password);
-    const movieCount=await collect('get_vod_categories','get_vod_streams','movies','películas',(c,cat,i)=>{
+    let movieCount=await collect('get_vod_categories','get_vod_streams','movies','películas',(c,cat,i)=>{
       if(!/^\d+$/.test(String(c.stream_id)))return null;const ext=String(c.container_extension||'mp4').replace(/[^a-z0-9]/gi,'')||'mp4';
       return{name:c.name||c.title||c.stream_name||'Película '+(i+1),i,group:cat.category_name||'Películas',logo:c.stream_icon||'',xid:'xt-vod:'+server+':'+c.stream_id,url:server+'/movie/'+userPath+'/'+passPath+'/'+c.stream_id+'.'+ext};
     });
-    const seriesCount=await collect('get_series_categories','get_series','series','series',(c,cat,i)=>{
+    let seriesCount=await collect('get_series_categories','get_series','series','series',(c,cat,i)=>{
       if(!/^\d+$/.test(String(c.series_id)))return null;
       return{name:c.name||c.title||c.series_name||'Serie '+(i+1),i,group:cat.category_name||'Series',logo:c.cover||c.cover_big||'',plot:c.plot||'',series:true,seriesId:c.series_id,xid:'xt-series:'+server+':'+c.series_id,url:server+'/series/'+userPath+'/'+passPath+'/'+c.series_id};
     });
-    catalogLoading=false;lists[listIndex].catalogVersion=2;lists[listIndex].needsRefresh=false;id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':'La cuenta no devolvió contenido disponible';updateModeCounts();
+    if(!movieCount||!seriesCount){
+      catalogFallbackLoading=true;updateModeCounts();
+      try{
+        id('catalogStatus').textContent='Recuperando películas y series desde la lista Xtream…';
+        const playlistURL=new URL(server+'/get.php');playlistURL.search=new URLSearchParams({username:user,password,type:'m3u_plus'});
+        const playlistSignal=AbortSignal.any?AbortSignal.any([controller.signal,AbortSignal.timeout(60000)]):controller.signal;
+        const response=await fetch(playlistURL.href,{signal:playlistSignal});if(!response.ok)throw Error('HTTP '+response.status);
+        const text=await response.text();if(text.length>64*1024*1024)throw Error('playlist too large');
+        const recovered={movies:[],series:[]};let meta=null;
+        for(const rawLine of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
+          const line=rawLine.trim();if(!line)continue;
+          if(line.startsWith('#EXTINF')){const comma=line.indexOf(',');const attrs={};for(const m of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[m[1].toLowerCase()]=m[2];meta={attrs,name:comma>=0?line.slice(comma+1).trim():attrs['tvg-name']||''};continue}
+          if(line.startsWith('#')||!meta||!/^https?:\/\//i.test(line)){continue}
+          const entry=meta;meta=null;let path='';try{path=new URL(line).pathname}catch{continue}
+          const group=entry.attrs['group-title']||'';const routeType=path.match(/\/(movie|series)\//i)?.[1]?.toLowerCase()||'';
+          const isSeries=routeType==='series'||/series|serie|temporada|episodio|tv shows/i.test(group);
+          const isMovie=routeType==='movie'||/movie|pel[ií]cula|cine|vod|film/i.test(group);
+          if(!isMovie&&!isSeries)continue;
+          const target=isSeries?'series':'movies',array=recovered[target],i=array.length,name=entry.name||entry.attrs['tvg-name']||(isSeries?'Episodio ':'Película ')+(i+1),tail=path.split('/').pop()||String(i);
+          array.push({name,i,group:group||(isSeries?'Series':'Películas'),logo:entry.attrs['tvg-logo']||'',series:false,xid:'m3u-'+target+':'+tail+':'+name,url:line});
+        }
+        if(!movieCount&&recovered.movies.length){lists[listIndex].movies=recovered.movies;movieCount=recovered.movies.length;delete catalogProblems.movies}
+        if(!seriesCount&&recovered.series.length){lists[listIndex].series=recovered.series;seriesCount=recovered.series.length;delete catalogProblems.series}
+        updateModeCounts();
+      }catch(error){if(!controller.signal.aborted){if(!movieCount)catalogProblems.movies='No se pudieron leer películas de la lista Xtream';if(!seriesCount)catalogProblems.series='No se pudieron leer series de la lista Xtream'}}finally{catalogFallbackLoading=false;updateModeCounts()}
+    }
+    catalogLoading=false;lists[listIndex].catalogVersion=2;lists[listIndex].needsRefresh=false;id('catalogStatus').textContent=tvItems.length||movieCount||seriesCount?'Catálogo listo':catalogProblems.movies||catalogProblems.series||'La cuenta no devolvió contenido disponible';updateModeCounts();
     lists[listIndex].name='Xtream · Catálogo';load(listIndex);
     if(nativeApp)await channelCache(lists[listIndex]).catch(()=>{});
   } catch (err) {

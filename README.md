@@ -1,7 +1,7 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
 <!-- inicio estable -->
-**APK Android 1.0.19** · [Descargar directamente](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.19.apk)
+**APK Android 1.0.20** · [Descargar directamente](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.20.apk)
 
 [Versiones de escritorio disponibles](https://github.com/Ivory37goku/ivory37-iptv/releases)
 <!-- fin estable -->
@@ -12,15 +12,15 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[Descargar APK Android 1.0.19](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.19.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
+[Descargar APK Android 1.0.20](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-1.0.20.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
-Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y series. Filtra cada catálogo por categoría y guarda favoritos. Las tarjetas de inicio muestran imágenes distintas de Goku, Vegeta y Gohan. Si la app encuentra una caché anterior sin películas/series, al tocar esa sección te pide reconectar Xtream para actualizarla; también prueba la consulta global si el proveedor no responde a las categorías. Las referencias de las imágenes están documentadas en [assets/characters/SOURCES.md](assets/characters/SOURCES.md). Necesitas una fuente propia y autorizada para reproducir contenido.
+Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y series. Filtra cada catálogo por categoría y guarda favoritos. Las tarjetas de inicio muestran imágenes distintas de Goku, Vegeta y Gohan. Si la app encuentra una caché anterior sin películas/series, al tocar esa sección te pide reconectar Xtream para actualizarla. Android prueba el catálogo global, luego categorías y, si falta VOD, recupera películas/episodios desde M3U Plus. Las referencias de las imágenes están documentadas en [assets/characters/SOURCES.md](assets/characters/SOURCES.md). Necesitas una fuente propia y autorizada para reproducir contenido.
 
 
 
-## Descargas por plataforma · 1.0.19
+## Descargas por plataforma · 1.0.20
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
