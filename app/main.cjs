@@ -2,11 +2,13 @@ const {app, BrowserWindow, protocol, session, Menu, powerSaveBlocker} = require(
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const pkg=require('./package.json');
+const productName=pkg.build?.productName||pkg.productName||'Ivory37 IPTV';
+const appId=pkg.build?.appId||'com.ivory37.iptv';
 const root=path.join(__dirname,'ui');
 const origin='ivory://app/';
 const types={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',json:'application/json',png:'image/png',woff2:'font/woff2',otf:'font/otf',webp:'image/webp',wasm:'application/wasm',zip:'application/zip',webmanifest:'application/manifest+json'};
-app.setName(pkg.build.productName);
-app.setAppUserModelId(pkg.build.appId);
+app.setName(productName);
+app.setAppUserModelId(appId);
 protocol.registerSchemesAsPrivileged([{scheme:'ivory',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
 let win;let keepAwakeId=null;
 require('electron').ipcMain.handle('ivory-keep-awake',(event,keep)=>{if(!win||event.sender!==win.webContents)return false;if(keep&&keepAwakeId===null)keepAwakeId=powerSaveBlocker.start('prevent-display-sleep');else if(!keep&&keepAwakeId!==null){powerSaveBlocker.stop(keepAwakeId);keepAwakeId=null}return true});
@@ -28,7 +30,7 @@ else {
   });
   Menu.setApplicationMenu(null);
   session.defaultSession.setPermissionRequestHandler((wc,permission,done)=>done(permission==='fullscreen'&&wc.getURL().startsWith(origin)));
-  win=new BrowserWindow({width:1250,height:840,minWidth:380,minHeight:520,backgroundColor:'#091019',icon:path.join(root,'512.png'),title:pkg.build.productName,webPreferences:{preload:path.join(__dirname,"preload.cjs"),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
+  win=new BrowserWindow({width:1250,height:840,minWidth:380,minHeight:520,backgroundColor:'#091019',icon:path.join(root,'512.png'),title:productName,webPreferences:{preload:path.join(__dirname,"preload.cjs"),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',e=>e.preventDefault());
   win.webContents.on('will-redirect',e=>e.preventDefault());
