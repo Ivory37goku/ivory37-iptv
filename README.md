@@ -1,9 +1,9 @@
 # 工V龱尺ㄚ㇌7 IPTV
 
 <!-- inicio estable -->
-**[Última versión estable · v1.0.14](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+**[Última versión estable · v1.0.15](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/Ivory37-IPTV-1.0.25.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/ivory37-iptv-1.0.14-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/ivory37-iptv-1.0.14-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/ivory37-iptv-1.0.14-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/ivory37-iptv-1.0.14-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/Ivory37-IPTV-1.0.25.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.AppImage)
 <!-- fin estable -->
 
 En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz incluida. Elige EXE para Windows x64. Para Linux x64 tienes DEB, RPM y AppImage.
@@ -12,7 +12,7 @@ En Windows y Linux, la aplicación se abre en su propia ventana con la interfaz 
 
 
 
-[APK · v1.0.14](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.14/Ivory37-IPTV-1.0.25.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
+[APK · v1.0.15](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/Ivory37-IPTV-1.0.25.apk) · Android 7 o posterior con WebView actualizado. Xtream Codes organiza el catálogo en televisión en vivo, películas y series; las series incluyen temporadas y episodios.
 
 [Abre el reproductor](https://ivory37goku.github.io/ivory37-iptv/) · [Descarga el ZIP portátil](https://ivory37goku.github.io/ivory37-iptv/Ivory37.zip) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
 
@@ -20,7 +20,7 @@ Conecta una cuenta Xtream Codes para cargar televisión en vivo, películas y se
 
 
 
-## Descargas por plataforma · 1.0.14
+## Descargas por plataforma · 1.0.15
 
 [Web instalable](https://ivory37goku.github.io/ivory37-iptv/)
 
