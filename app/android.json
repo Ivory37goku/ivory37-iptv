@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.24.apk",
-  "sha256": "f71be3d73c9c936e51dd80ccb493e93ebc01dca583d874f55f6fe84c4cc6602f",
-  "notes": "Pantalla completa nativa en Android: barras ocultas y visibles brevemente al tocar. Xtream Live cambia automáticamente entre MPEG-TS y HLS si el formato inicial falla, para mejorar compatibilidad con canales FHD."
+  "file": "Ivory37-IPTV-1.0.25.apk",
+  "sha256": "2234bf59207540a3efbbccdbc4e265569e85e060a2085fb45ba5a97ff6ea19c8",
+  "notes": "El modo de pantalla completa Android oculta las barras y las muestra al tocar. Xtream Live alterna MPEG-TS/HLS si falla la señal inicial. Películas y episodios recurren al reproductor multimedia nativo de Android cuando el WebView no admite el formato."
 }

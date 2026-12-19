@@ -43,7 +43,7 @@ try {
     Pop-Location
 
     & "$buildTools\zipalign.exe" -f -p 4 "$stage\base.apk" "$stage\aligned.apk"
-    $outApk = "descargas\Ivory37-IPTV-1.0.24.apk"
+    $outApk = "descargas\Ivory37-IPTV-1.0.25.apk"
     & "$buildTools\apksigner.bat" sign --ks $ksFile --ks-pass "file:$passFile" --out $outApk "$stage\aligned.apk"
     Write-Host "`nAPK con Wrapper dinámico generado con éxito: $outApk" -ForegroundColor Green
 }

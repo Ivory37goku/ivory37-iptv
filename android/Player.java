@@ -9,15 +9,20 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.content.pm.ActivityInfo;
+import android.media.MediaPlayer;
 import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import android.widget.MediaController;
+import android.widget.VideoView;
 import org.json.JSONObject;
 
 public class Player extends Activity {
     private WebView web;
     private FrameLayout frame;
     private View video;
+    private VideoView nativeFallback;
+    private MediaController nativeController;
     private WebChromeClient.CustomViewCallback closeVideo;
     private ValueCallback<Uri[]> picker;
     private boolean immersiveVideo;
@@ -73,6 +78,61 @@ public class Player extends Activity {
         }
         setRequestedOrientation(priorOrientation);
         frame.requestApplyInsets();
+    }
+
+    private boolean playNativeFallback(String rawUrl, String userAgent, String referer, String origin) {
+        try {
+            Uri uri = Uri.parse(rawUrl);
+            if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) return false;
+            closeNativeFallback(false);
+            enterImmersiveVideo();
+            VideoView player = new VideoView(this);
+            player.setBackgroundColor(android.graphics.Color.BLACK);
+            MediaController controls = new MediaController(this);
+            player.setMediaController(controls);
+            player.setOnTouchListener((view, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    setSystemBarsHidden(false);
+                    view.postDelayed(() -> { if (nativeFallback == player) setSystemBarsHidden(true); }, 2800);
+                }
+                return false;
+            });
+            nativeFallback = player;
+            nativeController = controls;
+            frame.addView(player, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+            player.setOnPreparedListener(media -> {
+                media.setScreenOnWhilePlaying(true);
+                player.start();
+            });
+            player.setOnErrorListener((media, what, extra) -> {
+                if (nativeFallback == player) {
+                    closeNativeFallback(false);
+                    web.evaluateJavascript("window.nativeFallbackFailed && window.nativeFallbackFailed(" + what + "," + extra + ")", null);
+                }
+                return true;
+            });
+            Map<String, String> headers = new HashMap<>();
+            if (userAgent != null && !userAgent.isEmpty()) headers.put("User-Agent", userAgent);
+            if (referer != null && !referer.isEmpty()) headers.put("Referer", referer);
+            if (origin != null && !origin.isEmpty()) headers.put("Origin", origin);
+            player.setVideoURI(uri, headers);
+            return true;
+        } catch (Exception ignored) {
+            closeNativeFallback(false);
+            return false;
+        }
+    }
+
+    private void closeNativeFallback(boolean notifyWeb) {
+        VideoView player = nativeFallback;
+        nativeFallback = null;
+        nativeController = null;
+        if (player != null) {
+            player.stopPlayback();
+            frame.removeView(player);
+        }
+        if (video == null && immersiveVideo) leaveImmersiveVideo();
+        if (notifyWeb && web != null) web.evaluateJavascript("window.nativeFallbackClosed && window.nativeFallbackClosed()", null);
     }
 
     @Override public void onCreate(Bundle state) {
@@ -155,6 +215,11 @@ public class Player extends Activity {
                 if (immersive) enterImmersiveVideo();
                 else leaveImmersiveVideo();
             });
+        }
+        @JavascriptInterface public boolean playNativeFallback(String url, String userAgent, String referer, String origin) {
+            if (url == null || !url.matches("https?://.+")) return false;
+            runOnUiThread(() -> Player.this.playNativeFallback(url, userAgent, referer, origin));
+            return true;
         }
         @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;
@@ -326,11 +391,12 @@ public class Player extends Activity {
         }
     }
     @Override public void onBackPressed() {
-        if (video != null) exitVideo();
+        if (nativeFallback != null) closeNativeFallback(true);
+        else if (video != null) exitVideo();
         else if (immersiveVideo) web.evaluateJavascript("window.exitNativeFullscreenFromAndroid?.()", null);
         else super.onBackPressed();
     }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { closeNativeFallback(false); web.destroy(); super.onDestroy(); }
 }
