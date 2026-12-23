@@ -8,7 +8,32 @@ permissions:
   contents: read
 concurrency: catalogo-estable
 jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(jq -er .version app/package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/release.err"; then
+            publish=$(jq -er '.draft | tostring' "$RUNNER_TEMP/release.json")
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/release.err"; then
+            publish=true
+          else
+            cat "$RUNNER_TEMP/release.err" >&2
+            exit 1
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Versión $tag · Publicar $publish" >> "$GITHUB_STEP_SUMMARY"
   desktop:
+    needs: release-check
+    if: needs.release-check.outputs.publish == 'true'
     strategy:
       fail-fast: false
       matrix:
