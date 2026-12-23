@@ -16,8 +16,13 @@ $ksFile = "$signDir\iptv.p12"
 $passFile = "$signDir\iptv.pass"
 
 if (-not (Test-Path $ksFile)) {
-    "ivory37pass" | Set-Content $passFile -NoNewline -Encoding ASCII
-    keytool -genkeypair -v -keystore $ksFile -storetype PKCS12 -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 -storepass "ivory37pass" -keypass "ivory37pass" -dname "CN=Ivory37, OU=IPTV, O=Ivory37, L=Madrid, S=Madrid, C=ES"
+    # Contraseña al azar para cada firma nueva; solo se guarda en $passFile, fuera del proyecto.
+    $bytes = New-Object byte[] 32
+    $random = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $random.GetBytes($bytes)
+    $random.Dispose()
+    [BitConverter]::ToString($bytes).Replace("-", "") | Set-Content $passFile -NoNewline -Encoding ASCII
+    keytool -genkeypair -v -keystore $ksFile -storetype PKCS12 -alias ivory37 -keyalg RSA -keysize 2048 -validity 10000 "-storepass:file" $passFile -dname "CN=Ivory37, OU=IPTV, O=Ivory37, L=Madrid, S=Madrid, C=ES"
 }
 
 $stage = Join-Path $env:TEMP ("ivory37-apk-" + [guid]::NewGuid().ToString("N"))
