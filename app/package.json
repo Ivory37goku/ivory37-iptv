@@ -10,7 +10,7 @@
   "main": "main.cjs",
   "devDependencies": {
     "electron": "^45.8.2",
-    "electron-builder": "^26.18.1",
+    "electron-builder": "26.18.1",
     "pe-library": "0.4.1",
     "resedit": "1.7.2"
   },
@@ -51,8 +51,9 @@
     "start": "node prepare.cjs && electron ."
   },
   "overrides": {
-    "app-builder-lib": {
-      "tar": "^8.1.10"
-    }
+    "minimatch@>=7 <12": "11.0.22",
+    "semver@7": "7.8.6",
+    "plist": "5.0.1",
+    "tar": "8.1.12"
   }
 }

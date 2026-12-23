@@ -159,6 +159,11 @@ public class Player extends Activity {
         web.addJavascriptInterface(new NativeNetwork(), "IvoryNetwork");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
+                // IvoryNetwork solo puede acompañar al documento local empaquetado.
+                if (r.isForMainFrame() && !(ORIGIN + "index.html").equals(r.getUrl().toString())) {
+                    return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
+                            null, new ByteArrayInputStream(new byte[0]));
+                }
                 if(!r.getUrl().toString().startsWith(ORIGIN))return null;
                 try{return route(r);}catch(Exception e){
                     return new WebResourceResponse("text/plain","UTF-8",502,"Error",null,new ByteArrayInputStream(new byte[0]));
@@ -306,6 +311,11 @@ public class Player extends Activity {
             if(name.endsWith(".css"))mime="text/css";
             if(name.endsWith(".webp"))mime="image/webp";
             boolean text=mime!=null&&(mime.startsWith("text/")||mime.equals("application/javascript"));
+            if ("index.html".equals(name)) {
+                java.util.Map<String,String> headers = new java.util.HashMap<>();
+                headers.put("Content-Security-Policy", "frame-src 'none'; object-src 'none'; base-uri 'none'");
+                return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers, getAssets().open(name));
+            }
             return new WebResourceResponse(mime==null?"application/octet-stream":mime,text?"UTF-8":null,getAssets().open(name));
         }
         URL url=new URL(uri.getQueryParameter("u"));
