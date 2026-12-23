@@ -1,3 +1,35 @@
+// Una URL relativa se resuelve respecto de la lista, nunca de la interfaz local.
+function parseVodPlaylist(text, base) {
+  const recovered = { movies: [], series: [] };
+  let meta = null;
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const value = raw.trim();
+    if (!value) continue;
+    if (/^#EXTINF:/i.test(value)) {
+      const attrs = {};
+      const header = value.match(/^(?:[^",]|"[^"]*")*/)[0];
+      for (const m of header.matchAll(/([\w-]+)="([^"]*)"/g)) attrs[m[1].toLowerCase()] = m[2];
+      meta = {attrs, name: value.slice(header.length + 1).trim()};
+      continue;
+    }
+    if (!meta || value.startsWith('#')) continue;
+    const entry = meta;
+    meta = null;
+    let url;
+    try { url = new URL(value, base); } catch { continue; }
+    if (!['http:', 'https:'].includes(url.protocol)) continue;
+    const path = url.pathname;
+    const line = url.href;
+    const group=entry.attrs['group-title']||'';const routeType=path.match(/\/(movie|series)\//i)?.[1]?.toLowerCase()||'';
+    const isSeries=routeType==='series'||/series|serie|temporada|episodio|tv shows/i.test(group);
+    const isMovie=routeType==='movie'||/movie|pel[ií]cula|cine|vod|film/i.test(group);
+    if(!isMovie&&!isSeries)continue;
+    const target=isSeries?'series':'movies',array=recovered[target],i=array.length,name=entry.name||entry.attrs['tvg-name']||(isSeries?'Episodio ':'Película ')+(i+1),tail=path.split('/').pop()||String(i);
+    array.push({name,i,group:group||(isSeries?'Series':'Películas'),logo:entry.attrs['tvg-logo']||'',series:false,xid:'m3u-'+target+':'+tail+':'+name,url:line});
+  }
+  return recovered;
+}
+
 const rawFetch=window.fetch.bind(window);
 if(nativeApp&&typeof window.IvoryNetwork==='undefined')window.fetch=(resource,init)=>rawFetch(typeof resource==='string'?mediaURL(resource,'api'):resource,init);
 else if(location.hostname==='appassets.androidplatform.net')window.fetch=async(resource,init={})=>{
@@ -184,19 +216,7 @@ id('login').onsubmit = async e => {
         const playlistSignal=AbortSignal.any?AbortSignal.any([controller.signal,AbortSignal.timeout(60000)]):controller.signal;
         const response=await fetch(playlistURL.href,{signal:playlistSignal});if(!response.ok)throw Error('HTTP '+response.status);
         const text=await response.text();if(text.length>64*1024*1024)throw Error('playlist too large');
-        const recovered={movies:[],series:[]};let meta=null;
-        for(const rawLine of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
-          const line=rawLine.trim();if(!line)continue;
-          if(line.startsWith('#EXTINF')){const comma=line.indexOf(',');const attrs={};for(const m of line.matchAll(/([\w-]+)="([^"]*)"/g))attrs[m[1].toLowerCase()]=m[2];meta={attrs,name:comma>=0?line.slice(comma+1).trim():attrs['tvg-name']||''};continue}
-          if(line.startsWith('#')||!meta||!/^https?:\/\//i.test(line)){continue}
-          const entry=meta;meta=null;let path='';try{path=new URL(line).pathname}catch{continue}
-          const group=entry.attrs['group-title']||'';const routeType=path.match(/\/(movie|series)\//i)?.[1]?.toLowerCase()||'';
-          const isSeries=routeType==='series'||/series|serie|temporada|episodio|tv shows/i.test(group);
-          const isMovie=routeType==='movie'||/movie|pel[ií]cula|cine|vod|film/i.test(group);
-          if(!isMovie&&!isSeries)continue;
-          const target=isSeries?'series':'movies',array=recovered[target],i=array.length,name=entry.name||entry.attrs['tvg-name']||(isSeries?'Episodio ':'Película ')+(i+1),tail=path.split('/').pop()||String(i);
-          array.push({name,i,group:group||(isSeries?'Series':'Películas'),logo:entry.attrs['tvg-logo']||'',series:false,xid:'m3u-'+target+':'+tail+':'+name,url:line});
-        }
+        const recovered = parseVodPlaylist(text, response.url || playlistURL.href);
         if(!movieCount&&recovered.movies.length){lists[listIndex].movies=recovered.movies;movieCount=recovered.movies.length;delete catalogProblems.movies}
         if(!seriesCount&&recovered.series.length){lists[listIndex].series=recovered.series;seriesCount=recovered.series.length;delete catalogProblems.series}
         updateModeCounts();

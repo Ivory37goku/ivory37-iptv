@@ -78,6 +78,7 @@ class IPTVProxyHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "*")
 
 if __name__ == "__main__":
+    # CORS abierto para el reproductor local. No exponer este proxy en 0.0.0.0.
     server = ThreadingHTTPServer(("127.0.0.1", PORT), IPTVProxyHandler)
     print(f"Proxy IPTV activo en http://127.0.0.1:{PORT}")
     server.serve_forever()
