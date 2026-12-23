@@ -1,0 +1,98 @@
+name: Compilar sin publicar
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: compilar-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Preparar entorno Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y rpm fakeroot xvfb libgtk-3-0t64 libnss3 libasound2t64
+      - name: Abrir y verificar la ventana de la aplicación
+        shell: bash
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          if test -f prepare.cjs; then node prepare.cjs; fi
+          export IVORY_TEST=1
+          if [ "$RUNNER_OS" = Linux ]; then
+            timeout 75 xvfb-run -a node_modules/.bin/electron --no-sandbox . 2>&1 | tee smoke.log
+          else
+            node_modules/.bin/electron . 2>&1 | tee smoke.log
+          fi
+          grep -q WINDOW_OK smoke.log
+      - name: Conservar registro de prueba de ventana
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ runner.os }}
+          path: app/smoke.log
+          if-no-files-found: warn
+      - name: Mostrar diagnóstico si falla la ventana
+        if: failure()
+        shell: bash
+        run: |
+          if test -f app/smoke.log; then
+            while IFS= read -r line; do echo "::error::$line"; done < app/smoke.log
+          else
+            echo '::error::No se generó app/smoke.log'
+            ls -la app
+          fi
+      - name: Empaquetar para Linux
+        if: runner.os == 'Linux'
+        working-directory: app
+        run: npx --no-install electron-builder --linux AppImage deb rpm --x64 --publish never
+      - name: Empaquetar para Windows
+        if: runner.os == 'Windows'
+        working-directory: app
+        run: npx --no-install electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            app/dist/*.exe
+            app/dist/*.AppImage
+            app/dist/*.deb
+            app/dist/*.rpm
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar APK de comprobación sin firma de producción
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/platforms/android-35/android.jar"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          stage=$(mktemp -d)
+          mkdir -p "$stage"/{classes,dex,res/drawable,assets}
+          cp docs/512.png "$stage/res/drawable/iptv.png"
+          cp -R docs/. "$stage/assets/"
+          echo '#install,#catalogInstall{display:none!important}' >> "$stage/assets/style.css"
+          sed -i '/navigator.serviceWorker.register/d' "$stage/assets/extra.js"
+          javac --release 8 -encoding UTF-8 -classpath "$sdk" -d "$stage/classes" android/*.java
+          "$tools/d8" --min-api 24 --lib "$sdk" --output "$stage/dex" $(find "$stage/classes" -name '*.class')
+          "$tools/aapt" package -f -M android/AndroidManifest.xml -S "$stage/res" -A "$stage/assets" -I "$sdk" -F "$stage/base.apk"
+          (cd "$stage/dex" && "$tools/aapt" add ../base.apk classes.dex)
+          "$tools/zipalign" -f -p 4 "$stage/base.apk" "$stage/check.apk"
+          "$tools/aapt" dump badging "$stage/check.apk" > "$stage/info"
+          grep '^package:' "$stage/info"
