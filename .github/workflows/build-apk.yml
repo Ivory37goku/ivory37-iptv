@@ -1,8 +1,9 @@
 name: Comprobar APK estable
 on:
   push:
-    paths: ['descargas/*.apk','android/**','docs/**','app/android.json']
+    paths: ['sw.js','check-offline.cjs','descargas/*.apk','android/**','docs/**','app/android.json']
   workflow_dispatch:
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -10,9 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: node check-offline.cjs
       - name: Verificar firma, recursos e icono
         run: |
-          apk=descargas/$(jq -r .file app/android.json)
+          file=$(jq -er .file app/android.json)
+          [[ "$file" =~ ^Ivory37-IPTV-[0-9]+\.[0-9]+\.[0-9]+\.apk$ ]]
+          apk="descargas/$file"
+          echo "APK_PATH=$apk" >> "$GITHUB_ENV"
           echo "$(jq -r .sha256 app/android.json)  $apk" | sha256sum -c -
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs "$apk" | grep -F 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3
           unzip -p "$apk" assets/extra.js | grep -q "IvoryNetwork.fetch"
@@ -20,4 +25,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: IPTV-Android
-          path: descargas/Ivory37-IPTV-1.0.25.apk
+          path: ${{ env.APK_PATH }}
