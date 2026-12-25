@@ -1,5 +1,5 @@
 {
-  "file": "Ivory37-IPTV-1.0.25.apk",
-  "sha256": "2234bf59207540a3efbbccdbc4e265569e85e060a2085fb45ba5a97ff6ea19c8",
-  "notes": "El modo de pantalla completa Android oculta las barras y las muestra al tocar. Xtream Live alterna MPEG-TS/HLS si falla la señal inicial. Películas y episodios recurren al reproductor multimedia nativo de Android cuando el WebView no admite el formato."
+  "file": "Ivory37-IPTV-2.0.3.apk",
+  "sha256": "2dd03620fa22b913be9972579022ea577b44cf63f559d279e64fcc233747b554",
+  "notes": "Android 2.0.3 incorpora la portada y el sonido de 工V龱尺ㄚ㇌7, reproducción con Media3, guía de programación y descargas por perfil. En pantalla completa se aprovecha el área de la cámara. «Ampliar» es el ajuste inicial si no has guardado otro."
 }

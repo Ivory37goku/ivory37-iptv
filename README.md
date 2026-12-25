@@ -1,90 +1,50 @@
-# Ivory37 IPTV
+# 工V龱尺ㄚ㇌7 IPTV · Ivory37
 
-Reproductor IPTV para Android, Windows, Linux y navegador. Conecta tus propias listas M3U o una cuenta Xtream Codes y organiza televisión en directo, películas y series desde una interfaz en español.
+![Portada de 工V龱尺ㄚ㇌7 IPTV](branding/portada-android.png)
 
-[![Última versión estable](https://img.shields.io/github/v/release/Ivory37goku/ivory37-iptv?label=versi%C3%B3n%20estable)](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)
+Reproductor en español para ver televisión en directo, películas y series con tus propias listas M3U o cuentas Xtream Codes. No incluye canales, credenciales ni suscripciones.
+
+**[Descargar la APK para Android](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk)** · [Escuchar la entrada](branding/entrada-android.wav) · [Historial de versiones](https://github.com/Ivory37goku/ivory37-iptv/releases)
 
 ## Descargas actuales
 
 <!-- inicio estable -->
-**[Última versión estable · v1.0.15](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
-
-[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/Ivory37-IPTV-1.0.25.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.AppImage)
+**[Android 2.0.3](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk)** · [Windows y Linux](https://github.com/Ivory37goku/ivory37-iptv/releases/tag/v1.0.15)
 <!-- fin estable -->
 
-| Plataforma | Descarga |
-| --- | --- |
-| Android | [APK](https://github.com/Ivory37goku/ivory37-iptv/releases/latest/download/Ivory37-IPTV-1.0.25.apk) |
-| Windows x64 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/latest/download/ivory37-iptv-1.0.15-x64.exe) |
-| Linux x64 · Debian, Ubuntu y Mint | [Paquete DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/latest/download/ivory37-iptv-1.0.15-x64.deb) |
-| Linux x64 · Fedora y compatibles | [Paquete RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/latest/download/ivory37-iptv-1.0.15-x64.rpm) |
-| Linux x64 · portátil | [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/latest/download/ivory37-iptv-1.0.15-x64.AppImage) |
-| Navegador | [Abrir reproductor web](https://ivory37goku.github.io/ivory37-iptv/) |
+| Plataforma | Versión | Instalación |
+| --- | --- | --- |
+| Android, Android TV y TV Box | 2.0.3 | [APK universal](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk) · Android 6.0 o posterior |
+| Windows x64 | 1.0.15 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.exe) |
+| Linux x64 | 1.0.15 | [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.AppImage) |
+| Navegador | Web | [Abrir reproductor](https://ivory37goku.github.io/ivory37-iptv/) |
 
-La aplicación Android requiere Android 7.0 o posterior. La edición de escritorio es de 64 bits. La publicación que agrupa los instaladores es v1.0.15; el paquete APK identifica su versión interna como 1.0.25. Ambos datos corresponden a los instaladores actuales de esa release.
+## Instalar o actualizar en Android
 
-## Funciones
+1. Descarga el archivo APK y ábrelo desde Descargas. En Android TV puedes transferir el archivo por USB.
+2. Si ya tienes la versión 2.0.2 con la misma firma, instala encima para conservar los datos. Si vienes de la edición 1.x, ambas aplicaciones pueden convivir. Guarda tus listas y comprueba la nueva edición antes de borrar la anterior. Los datos no se trasladan automáticamente.
+3. En **Mis listas**, añade una lista M3U por URL o archivo, o configura Xtream Codes. En televisión también puedes usar el QR desde el móvil en una red de confianza.
 
-- Inicio de sesión en Xtream Codes y carga de listas M3U.
-- Catálogos separados para canales en directo, películas y series, con filtros por categoría.
-- Temporadas y episodios para series compatibles con Xtream Codes.
-- Favoritos e historial de reproducción reciente.
-- Reproducción HLS y MPEG-TS, con intentos alternativos cuando el proveedor ofrece más de un formato.
-- En Android, conexión de red y reproducción nativas para mejorar la compatibilidad con proveedores; películas o episodios no admitidos por WebView pueden abrirse en el reproductor multimedia del dispositivo.
-- Pantalla completa en Android y reconexión de canales en directo después de cortes.
-- Aplicaciones de escritorio con ventana propia, icono y recursos integrados.
-- Web instalable como PWA. En iPhone y iPad se puede añadir a la pantalla de inicio desde Safari.
+## Novedades de Android 2.0.3
 
-La reproducción depende del formato, los códecs del dispositivo y las restricciones del proveedor. Algunas fuentes M3U en navegador requieren HTTPS y permisos CORS del servidor. En Android y escritorio, la conexión nativa cubre casos que el navegador bloquea.
+- **Pantalla completa.** En móviles compatibles se usa el área de la cámara al reproducir en horizontal. Si no guardaste otro formato, se aplica **Ampliar**. Puede recortar los bordes. Elige **Ajustar** para ver el encuadre completo o **Rellenar** para ocupar la pantalla estirando la imagen.
+- **Portada.** La entrada, la cabecera y el icono comparten el diseño de 工V龱尺ㄚ㇌7. Puedes desactivar la entrada y su sonido en los ajustes visuales.
+- **Reproducción.** Media3, pistas de audio, subtítulos, calidad y multivista según el dispositivo y la emisión.
+- **Guía TV.** Programación, búsqueda, avisos y repeticiones cuando el proveedor ofrece EPG y archivo.
+- **Biblioteca.** Perfiles, favoritos, historial, recomendaciones, descargas y copias cifradas. Exporta una copia fuera de la aplicación antes de desinstalar. Guarda también los archivos M3U originales.
 
-## Primeros pasos
+## Verificación y privacidad
 
-1. Instala y abre la aplicación de tu plataforma, o entra en el reproductor web.
-2. Elige **Xtream Codes** e introduce la dirección del servidor, el usuario y la contraseña que te haya proporcionado tu proveedor. También puedes cargar una lista M3U si la aplicación ofrece esa opción.
-3. Abre una categoría y selecciona un canal, película o episodio.
-4. Guarda canales en favoritos para encontrarlos rápidamente. En **Vistos recientemente** puedes volver a una reproducción anterior.
+La APK usa el identificador `com.ivory37.tvapp` y el código de versión 203. Se distribuye con firma de prueba. Se verificaron la firma y los recursos del paquete. Queda pendiente la validación en dispositivos físicos. Las funciones de Android pueden diferir de las ediciones web y de escritorio.
 
-Necesitas una fuente propia y autorizada. Ivory37 IPTV no incluye canales, listas, cuentas ni contenido audiovisual.
+[Sumas SHA-256 de los instaladores](descargas/SHA256SUMS). Para verificar la APK en Linux, ejecuta `sha256sum Ivory37-IPTV-2.0.3.apk`. En Windows utiliza `Get-FileHash .\Ivory37-IPTV-2.0.3.apk -Algorithm SHA256`.
 
-## Privacidad y seguridad
+Usa fuentes autorizadas y HTTPS siempre que sea posible. Las listas pueden contener credenciales. Evita publicar enlaces privados, copias de seguridad o capturas con contraseñas.
 
-Las credenciales se envían al servidor de IPTV que configures y la aplicación puede conservar datos de sesión y enlaces de reproducción en el dispositivo para mantener la lista y el historial. En conexiones HTTP, esos datos no van cifrados durante el transporte; usa HTTPS cuando el proveedor lo admita. En un dispositivo compartido, cierra la sesión y borra la lista guardada antes de dejarlo.
+## Desarrollo y procedencia
 
-## Verificación de descargas
+La distribución Android 2.x es una adaptación binaria de El Burlón IPTV 0.95.0. El directorio `android/` corresponde a la edición anterior basada en WebView y no genera la APK 2.x. El repositorio conserva el historial de instaladores en [descargas](descargas/).
 
-La publicación estable incluye `SHA256SUMS`. Puedes contrastar la suma del instalador descargado con [el archivo publicado en el repositorio](descargas/SHA256SUMS). El [catálogo de descargas](descargas/catalogo.json) contiene los nombres y enlaces de los paquetes vigentes.
+Para la web, ejecuta `python3 build.py` y sirve `docs/` con `python3 -m http.server 8000 --directory docs`. Para Electron, entra en `app/`, ejecuta `npm ci` y después `npm start`. Consulta la [guía de publicación](multiplataforma/README.md).
 
-## Desarrollo
-
-### Web y recursos portátiles
-
-Requisitos: Node.js y Python 3.
-
-```bash
-npm ci
-python3 build.py
-```
-
-El script prepara los recursos de `docs` y el HTML portátil. Para previsualizar la web localmente, sirve el directorio `docs` con cualquier servidor estático compatible con rutas relativas.
-
-### Aplicación de escritorio
-
-El proyecto Electron se encuentra en `app/`. Para preparar y abrir la aplicación en desarrollo:
-
-```bash
-cd app
-npm ci
-npm start
-```
-
-La configuración de empaquetado está en `app/package.json`. El flujo de publicación verifica la ventana de Electron y genera instaladores Windows NSIS y Linux AppImage, DEB y RPM. Consulta [multiplataforma/README.md](multiplataforma/README.md) para el proceso de publicación.
-
-### Android
-
-El código nativo está en `android/`. El script de compilación requiere el SDK de Android, Build Tools, ECJ y una clave privada de firma. Configura `ANDROID_JAR`, `BUILD_TOOLS`, `ECJ_JAR` e `IPTV_SIGNING_DIR` según las instrucciones del script. Mantén el almacén de claves fuera del repositorio.
-
-## Licencias
-
-Las licencias de bibliotecas, fuentes e iconos incluidos se encuentran junto a sus recursos en este repositorio. Las ilustraciones y sus fuentes se documentan en [`assets/characters/SOURCES.md`](assets/characters/SOURCES.md).
-
-[Repositorio](https://github.com/Ivory37goku/ivory37-iptv) · [Última release](https://github.com/Ivory37goku/ivory37-iptv/releases/latest) · [Descargas en Creaciones](https://creaciones.widelemon6.chatgpt.site/?app=ivory37-iptv)
+Las licencias de bibliotecas, fuentes e iconos se conservan junto a los recursos. Las [ilustraciones de la edición web](assets/characters/SOURCES.md) tienen sus propias referencias.
