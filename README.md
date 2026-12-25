@@ -9,14 +9,16 @@ Reproductor en español para ver televisión en directo, películas y series con
 ## Descargas actuales
 
 <!-- inicio estable -->
-**[Android 2.0.3](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk)** · [Windows y Linux](https://github.com/Ivory37goku/ivory37-iptv/releases/tag/v1.0.15)
+**[Última versión estable · v2.0.3](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/Ivory37-IPTV-2.0.3.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage)
 <!-- fin estable -->
 
 | Plataforma | Versión | Instalación |
 | --- | --- | --- |
 | Android, Android TV y TV Box | 2.0.3 | [APK universal](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk) · Android 6.0 o posterior |
-| Windows x64 | 1.0.15 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.exe) |
-| Linux x64 | 1.0.15 | [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v1.0.15/ivory37-iptv-1.0.15-x64.AppImage) |
+| Windows x64 | 1.0.15 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe) |
+| Linux x64 | 1.0.15 | [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage) |
 | Navegador | Web | [Abrir reproductor](https://ivory37goku.github.io/ivory37-iptv/) |
 
 ## Instalar o actualizar en Android
