@@ -1,8 +1,12 @@
-# 工V龱尺ㄚ㇌7 IPTV · Ivory37
+<img src="presentacion.png" width="100%" alt="工V龱尺ㄚ㇌7 · IPTV · Televisión · Películas · Series">
 
-![Portada de 工V龱尺ㄚ㇌7 IPTV](branding/portada-android.png)
+# IPTV
 
-Reproductor en español para ver televisión en directo, películas y series con tus propias listas M3U o cuentas Xtream Codes. No incluye canales, credenciales ni suscripciones.
+Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, películas y series. Si tu proveedor ofrece guía de programación, puedes consultar qué se emite y crear avisos.
+
+**Necesitas una fuente propia autorizada.** La aplicación no incluye canales, credenciales ni suscripciones.
+
+[Descargas](#descargas-actuales) · [Instalación](#instalar-o-actualizar-en-android) · [Verificación y privacidad](#verificación-y-privacidad)
 
 **[Descargar la APK para Android](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.0.3.apk)** · [Escuchar la entrada](branding/entrada-android.wav) · [Historial de versiones](https://github.com/Ivory37goku/ivory37-iptv/releases)
 
