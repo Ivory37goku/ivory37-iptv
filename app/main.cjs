@@ -75,6 +75,27 @@ ipcMain.handle('ivory-vlc', async (_event, streamUrl) => {
 });
 
 
+// Descarga con el gestor de Chromium: pregunta dónde guardar y sigue en segundo plano.
+const downloadNames=new Map();
+ipcMain.handle('ivory-download',(event,url,name,options={})=>{
+ if(!win||event.sender!==win.webContents||!/^https?:\/\//i.test(url))return {ok:false};
+ const ses=win.webContents.session,target=new URL(url).href,headers={};
+ if(options.ua)headers['User-Agent']=String(options.ua);
+ if(options.ref)headers.Referer=String(options.ref);
+ downloadNames.set(target,String(name).replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').slice(0,150).trim()||'video.mp4');
+ if(!ses.listenerCount('will-download'))ses.on('will-download',(_e,item)=>{
+  const first=item.getURLChain()[0]||item.getURL(),file=downloadNames.get(first);
+  if(!file)return;
+  downloadNames.delete(first);
+  item.setSaveDialogOptions({defaultPath:path.join(app.getPath('downloads'),file)});
+  const bar=()=>{if(win&&!win.isDestroyed())win.setProgressBar(item.getTotalBytes()>0?item.getReceivedBytes()/item.getTotalBytes():2)};
+  item.on('updated',bar);
+  item.once('done',()=>{if(win&&!win.isDestroyed())win.setProgressBar(-1)});
+ });
+ ses.downloadURL(target,{headers});
+ return {ok:true};
+});
+
 async function stream(url,request){
  const opts=Object.fromEntries(url.searchParams);
  const headers=buildRequestHeaders(opts);

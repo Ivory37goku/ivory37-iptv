@@ -30,13 +30,16 @@ New-Item -ItemType Directory -Force -Path "$stage\classes", "$stage\dex", "$stag
 
 try {
     Copy-Item "docs\512.png" "$stage\res\drawable\iptv.png"
-    Copy-Item "docs\*" "$stage\assets\"
+    Copy-Item "android\res\drawable\banner.png" "$stage\res\drawable\"
+    Copy-Item "docs\*" "$stage\assets\" -Recurse
+    Copy-Item "android\assets\*" "$stage\assets\"
+    $sources = Get-ChildItem "android\*.java" | Select-Object -ExpandProperty FullName
     Add-Content "$stage\assets\style.css" "#install{display:none!important}"
 
     if ($env:ECJ_JAR -and (Test-Path $env:ECJ_JAR)) {
-        java -jar $env:ECJ_JAR -8 -proc:none -encoding UTF-8 -classpath $androidJar -d "$stage\classes" "android\Player.java"
+        java -jar $env:ECJ_JAR -8 -proc:none -encoding UTF-8 -classpath $androidJar -d "$stage\classes" $sources
     } else {
-        javac --release 8 -encoding UTF-8 -classpath $androidJar -d "$stage\classes" "android\Player.java"
+        javac --release 8 -encoding UTF-8 -classpath $androidJar -d "$stage\classes" $sources
     }
 
     $classFiles = Get-ChildItem "$stage\classes\com\ivory37\iptv\*.class" | Select-Object -ExpandProperty FullName
@@ -48,7 +51,8 @@ try {
     Pop-Location
 
     & "$buildTools\zipalign.exe" -f -p 4 "$stage\base.apk" "$stage\aligned.apk"
-    $outApk = "descargas\Ivory37-IPTV-1.0.25.apk"
+    $version = ([xml](Get-Content "android\AndroidManifest.xml" -Raw)).manifest.versionName
+    $outApk = "descargas\Ivory37-IPTV-$version.apk"
     & "$buildTools\apksigner.bat" sign --ks $ksFile --ks-pass "file:$passFile" --out $outApk "$stage\aligned.apk"
     Write-Host "`nAPK con Wrapper dinámico generado con éxito: $outApk" -ForegroundColor Green
 }

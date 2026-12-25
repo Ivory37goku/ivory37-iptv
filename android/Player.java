@@ -5,6 +5,10 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.zip.GZIPInputStream;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.app.UiModeManager;
+import android.content.res.Configuration;
+import android.database.Cursor;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -15,6 +19,7 @@ import android.webkit.*;
 import android.widget.FrameLayout;
 import android.widget.MediaController;
 import android.widget.VideoView;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class Player extends Activity {
@@ -25,6 +30,11 @@ public class Player extends Activity {
     private MediaController nativeController;
     private WebChromeClient.CustomViewCallback closeVideo;
     private ValueCallback<Uri[]> picker;
+    private boolean trackedFallback;
+    private int fallbackDuration;
+    private volatile String pendingReminder;
+    private String fileToSave;
+    private Pairing pairing;
     private boolean immersiveVideo;
     private int priorOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
     private int priorSystemUiVisibility;
@@ -80,10 +90,10 @@ public class Player extends Activity {
         frame.requestApplyInsets();
     }
 
-    private boolean playNativeFallback(String rawUrl, String userAgent, String referer, String origin) {
+    private boolean playNativeFallback(String rawUrl, String userAgent, String referer, String origin, int startMs, boolean tracked) {
         try {
             Uri uri = Uri.parse(rawUrl);
-            if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) return false;
+            if (tracked && !"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) return false;
             closeNativeFallback(false);
             enterImmersiveVideo();
             VideoView player = new VideoView(this);
@@ -98,12 +108,17 @@ public class Player extends Activity {
                 return false;
             });
             nativeFallback = player;
+            trackedFallback = tracked;
+            fallbackDuration = 0;
             nativeController = controls;
             frame.addView(player, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
             player.setOnPreparedListener(media -> {
                 media.setScreenOnWhilePlaying(true);
+                fallbackDuration = Math.max(0, media.getDuration());
+                if (startMs > 0 && startMs < fallbackDuration) player.seekTo(startMs);
                 player.start();
             });
+            player.setOnCompletionListener(media -> { if (nativeFallback == player) closeNativeFallback(true, true); });
             player.setOnErrorListener((media, what, extra) -> {
                 if (nativeFallback == player) {
                     closeNativeFallback(false);
@@ -116,6 +131,7 @@ public class Player extends Activity {
             if (referer != null && !referer.isEmpty()) headers.put("Referer", referer);
             if (origin != null && !origin.isEmpty()) headers.put("Origin", origin);
             player.setVideoURI(uri, headers);
+            player.requestFocus();
             return true;
         } catch (Exception ignored) {
             closeNativeFallback(false);
@@ -123,8 +139,12 @@ public class Player extends Activity {
         }
     }
 
-    private void closeNativeFallback(boolean notifyWeb) {
+    private void closeNativeFallback(boolean notifyWeb) { closeNativeFallback(notifyWeb, false); }
+
+    private void closeNativeFallback(boolean notifyWeb, boolean ended) {
         VideoView player = nativeFallback;
+        int position = player == null || !trackedFallback ? 0 : player.getCurrentPosition() / 1000;
+        int length = trackedFallback ? fallbackDuration / 1000 : 0;
         nativeFallback = null;
         nativeController = null;
         if (player != null) {
@@ -132,11 +152,12 @@ public class Player extends Activity {
             frame.removeView(player);
         }
         if (video == null && immersiveVideo) leaveImmersiveVideo();
-        if (notifyWeb && web != null) web.evaluateJavascript("window.nativeFallbackClosed && window.nativeFallbackClosed()", null);
+        if (notifyWeb && web != null) web.evaluateJavascript("window.nativeFallbackClosed && window.nativeFallbackClosed(" + position + "," + length + "," + (ended && trackedFallback) + ")", null);
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        pendingReminder = Reminders.idOf(getIntent());
         frame = new FrameLayout(this);
         web = new WebView(this);
         frame.addView(web);
@@ -216,10 +237,105 @@ public class Player extends Activity {
                 else leaveImmersiveVideo();
             });
         }
-        @JavascriptInterface public boolean playNativeFallback(String url, String userAgent, String referer, String origin) {
+        @JavascriptInterface public boolean playNativeFallback(String url, String userAgent, String referer, String origin, int startMs) {
             if (url == null || !url.matches("https?://.+")) return false;
-            runOnUiThread(() -> Player.this.playNativeFallback(url, userAgent, referer, origin));
+            runOnUiThread(() -> Player.this.playNativeFallback(url, userAgent, referer, origin, startMs, true));
             return true;
+        }
+        @JavascriptInterface public boolean isTv() {
+            UiModeManager mode = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+            return mode != null && mode.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION
+                || getPackageManager().hasSystemFeature("android.software.leanback");
+        }
+        @JavascriptInterface public void saveFile(String name, String text) {
+            runOnUiThread(() -> {
+                fileToSave = text;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name), 43);
+                } catch (android.content.ActivityNotFoundException e) {
+                    // Muchos televisores no incluyen selector de archivos.
+                    try {
+                        File file = new File(getExternalFilesDir(null), new File(name).getName());
+                        write(new FileOutputStream(file), text);
+                        toast("Copia guardada en " + file.getPath());
+                    } catch (Exception error) { toast("No se pudo guardar el archivo."); }
+                    fileToSave = null;
+                }
+            });
+        }
+        @JavascriptInterface public void scheduleReminder(String id, String title, String channel, double startMs) {
+            Reminders.schedule(Player.this, id, title, channel, (long) startMs);
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 44));
+        }
+        @JavascriptInterface public void cancelReminder(String id) { Reminders.cancel(Player.this, id); }
+        @JavascriptInterface public String pendingReminder() {
+            String id = pendingReminder;
+            pendingReminder = null;
+            return id;
+        }
+        @JavascriptInterface public String download(String url, String title, String extension, String ua, String referer) {
+            if (url == null || !url.matches("https?://.+")) return "Dirección no válida";
+            try {
+                String base = title.replaceAll("[^\\p{L}\\p{N} ._-]", " ").trim();
+                if (base.length() > 80) base = base.substring(0, 80);
+                String file = base + "-" + System.currentTimeMillis() + "." + extension.replaceAll("[^a-zA-Z0-9]", "");
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url))
+                    .setTitle(title).setDescription("Ivory37 IPTV")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                    .setDestinationInExternalFilesDir(Player.this, "videos", file);
+                if (ua != null && !ua.isEmpty()) request.addRequestHeader("User-Agent", ua);
+                if (referer != null && !referer.isEmpty()) request.addRequestHeader("Referer", referer);
+                manager().enqueue(request);
+                return "";
+            } catch (Exception error) { return "No se pudo iniciar la descarga"; }
+        }
+        @JavascriptInterface public String downloads() {
+            JSONArray rows = new JSONArray();
+            try (Cursor c = manager().query(new DownloadManager.Query())) {
+                while (c != null && c.moveToNext()) {
+                    int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    rows.put(new JSONObject()
+                        .put("id", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)))
+                        .put("title", c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)))
+                        .put("done", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)))
+                        .put("total", c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)))
+                        .put("status", status == DownloadManager.STATUS_SUCCESSFUL ? "done" : status == DownloadManager.STATUS_FAILED ? "failed"
+                            : status == DownloadManager.STATUS_PAUSED ? "paused" : status == DownloadManager.STATUS_RUNNING ? "running" : "pending"));
+                }
+            } catch (Exception ignored) {}
+            return rows.toString();
+        }
+        @JavascriptInterface public void removeDownload(String id) {
+            try { manager().remove(Long.parseLong(id)); } catch (NumberFormatException ignored) {}
+        }
+        @JavascriptInterface public boolean playDownload(String id) {
+            try (Cursor c = manager().query(new DownloadManager.Query().setFilterById(Long.parseLong(id)))) {
+                if (c == null || !c.moveToFirst()) return false;
+                String local = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI));
+                if (local == null || !new File(Uri.parse(local).getPath()).exists()) return false;
+                runOnUiThread(() -> Player.this.playNativeFallback(local, "", "", "", 0, false));
+                return true;
+            } catch (Exception error) { return false; }
+        }
+        @JavascriptInterface public synchronized String startPairing() {
+            stopPairing();
+            try {
+                pairing = new Pairing(name -> getAssets().open(name), json -> runOnUiThread(() -> {
+                    // JSONObject valida y vuelve a escapar lo recibido antes de entregarlo a la página.
+                    try { web.evaluateJavascript("window.pairingReceived(" + new JSONObject(json) + ")", null); }
+                    catch (org.json.JSONException ignored) {}
+                }));
+                return new JSONObject().put("url", pairing.start()).toString();
+            } catch (Exception error) {
+                stopPairing();
+                return "{\"error\":\"Conecta este dispositivo a una red local.\"}";
+            }
+        }
+        @JavascriptInterface public synchronized void stopPairing() {
+            if (pairing != null) { pairing.stop(); pairing = null; }
         }
         @JavascriptInterface public String probe(String rawUrl,String ua,String ref,String org,String proxy) {
             HttpURLConnection conn=null;
@@ -376,6 +492,11 @@ public class Player extends Activity {
         }
         throw new IOException();
     }
+    private DownloadManager manager() { return (DownloadManager) getSystemService(DOWNLOAD_SERVICE); }
+    private void toast(String text) { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show(); }
+    private static void write(OutputStream stream, String text) throws IOException {
+        try (OutputStream out = stream) { out.write(text.getBytes("UTF-8")); }
+    }
     private void exitVideo() {
         if (video == null) return;
         frame.removeView(video); video = null; web.setVisibility(View.VISIBLE);
@@ -384,6 +505,13 @@ public class Player extends Activity {
     }
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == 43) {
+            String text = fileToSave;
+            fileToSave = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || text == null) return;
+            try { write(getContentResolver().openOutputStream(data.getData()), text); toast("Archivo guardado."); }
+            catch (Exception error) { toast("No se pudo guardar el archivo."); }
+        }
         if (code == 42 && picker != null) {
             Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
             picker.onReceiveValue(uri != null && "content".equals(uri.getScheme()) ? new Uri[]{uri} : null);
@@ -393,10 +521,15 @@ public class Player extends Activity {
     @Override public void onBackPressed() {
         if (nativeFallback != null) closeNativeFallback(true);
         else if (video != null) exitVideo();
-        else if (immersiveVideo) web.evaluateJavascript("window.exitNativeFullscreenFromAndroid?.()", null);
-        else super.onBackPressed();
+        // La página cierra primero su ventana, la pantalla completa o el catálogo.
+        else web.evaluateJavascript("!!window.ivoryBack?.()", used -> { if (!"true".equals(used)) finish(); });
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String id = Reminders.idOf(intent);
+        if (id != null) web.evaluateJavascript("window.openReminder?.(" + JSONObject.quote(id) + ")", null);
     }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { closeNativeFallback(false); web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (pairing != null) pairing.stop(); closeNativeFallback(false); web.destroy(); super.onDestroy(); }
 }

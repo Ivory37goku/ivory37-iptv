@@ -39,10 +39,10 @@ module.exports=async win=>{
     host.value=base;pass.value='test';id('user').value='test';
     await id('login').onsubmit({preventDefault(){}});
     if(list.items.length!==8||!list.xt)throw Error('Xtream '+id('problem').textContent+' '+list.items.length);
-    if((await channelCache()).items.length!==8)throw Error('Cache');
+    if((await catalogs.all())[0].items.length!==8)throw Error('Cache');
     window.confirm=()=>true;
     await id('removeList').onclick();
-    if(await channelCache())throw Error('Logout');
+    if((await catalogs.all()).length)throw Error('Logout');
     return 'IPTV';
   }
   document.querySelector('#code').value=document.body.classList.contains('py')?'print(6*7)':'echo $((6*7))';

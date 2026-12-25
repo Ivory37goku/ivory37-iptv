@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enviar lista · Ivory37 IPTV</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0a0c12;color:#f6f7fc;font:16px system-ui,sans-serif;padding:24px 18px}main{max-width:440px;margin:auto}h1{font-size:23px}label{display:grid;gap:6px;margin:14px 0;color:#aab3c8;font-size:14px}input,select,button{font:inherit;width:100%;padding:13px;border-radius:11px;border:1px solid #2b3140;background:#191c26;color:#fff}button{background:#ff8047;color:#191011;font-weight:700;border:0;margin-top:8px}button:disabled{opacity:.5}p{color:#aab3c8;line-height:1.5}[hidden]{display:none}</style>
+<main data-key="{{KEY}}"><h1>Enviar lista al televisor</h1><p>Los datos se cifran en este móvil y solo los recibe tu televisor.</p>
+<form id="form" hidden><label>Tipo<select id="type"><option value="xtream">Xtream Codes</option><option value="m3u">Lista M3U</option></select></label>
+<label>Nombre<input id="name" maxlength="60" required value="Mi lista"></label>
+<div id="xtream"><label>Servidor<input id="server" inputmode="url" placeholder="http://servidor:8080" autocapitalize="off"></label><label>Usuario<input id="user" autocapitalize="off" autocomplete="off"></label><label>Contraseña<input id="pass" type="password" autocomplete="off"></label></div>
+<div id="m3u" hidden><label>Dirección M3U<input id="url" type="url" placeholder="https://…/lista.m3u"></label></div>
+<button id="send">Enviar</button></form><p id="status" role="status">Preparando el cifrado…</p></main>
+<script src="/{{TOKEN}}/forge.min.js"></script><script src="/{{TOKEN}}/pair.js"></script></html>
