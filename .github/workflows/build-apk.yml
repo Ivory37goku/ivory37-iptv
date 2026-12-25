@@ -1,7 +1,8 @@
 name: Comprobar APK estable
 on:
   push:
-    paths: ['descargas/*.apk','android/**','docs/**','app/android.json']
+    branches: [main]
+    paths: ['descargas/*.apk','app/android.json','.github/workflows/build-apk.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,13 +12,50 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verificar firma, recursos e icono
+        id: apk
         run: |
           apk=descargas/$(jq -r .file app/android.json)
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
           echo "$(jq -r .sha256 app/android.json)  $apk" | sha256sum -c -
-          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs "$apk" | grep -F 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3
-          unzip -p "$apk" assets/extra.js | grep -q "IvoryNetwork.fetch"
-          for f in index.html hls.min.js mpegts.min.js 512.png characters/goku.webp characters/vegeta.webp characters/gohan.webp; do unzip -p "$apk" assets/$f | cmp - docs/$f; done
+          tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert"
+          grep -F bd5d802a16e57950832c4ee536dd04fff6d522754eb48371b8b21c627e93c80c "$RUNNER_TEMP/cert"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/info"
+          grep -F "package: name='com.ivory37.tvapp'" "$RUNNER_TEMP/info"
+          unzip -p "$apk" res/drawable-nodpi-v4/el_burlon_banner.png | cmp - branding/portada-android.png
+          unzip -p "$apk" res/raw/burlon_intro.wav | cmp - branding/entrada-android.wav
       - uses: actions/upload-artifact@v4
         with:
           name: IPTV-Android
-          path: descargas/Ivory37-IPTV-1.0.25.apk
+          path: ${{ steps.apk.outputs.path }}
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Completar el borrador de Android con los instaladores verificados
+        run: |
+          set -eu
+          tag=v2.0.3
+          [ "$(jq -r .file app/android.json)" = Ivory37-IPTV-2.0.3.apk ] || exit 0
+          [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ] || exit 0
+          mkdir entrega
+          gh release download v1.0.15 -p 'ivory37-iptv-1.0.15-x64.*' -D entrega
+          cp descargas/{Ivory37-IPTV-2.0.3.apk,SHA256SUMS} entrega/
+          (cd entrega && sha256sum -c SHA256SUMS)
+          gh release upload "$tag" entrega/* --clobber
+          gh release view "$tag" --json assets --jq '.assets[]|[.digest,.name]|join("  ")' | sed 's/^sha256://' > "$RUNNER_TEMP/hashes"
+          (cd entrega && test "$(wc -l < "$RUNNER_TEMP/hashes")" -eq 6 && sha256sum -c "$RUNNER_TEMP/hashes")
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release edit "$tag" --target "$GITHUB_SHA" --draft=false --latest
+          python3 .github/estable.py
+          git add README.md descargas/catalogo.json descargas/SHA256SUMS
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualizar el catálogo de Android 2.0.3'
+            git push origin HEAD:main
+          fi
