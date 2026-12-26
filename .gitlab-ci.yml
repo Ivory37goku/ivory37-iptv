@@ -1,0 +1,84 @@
+# Pipeline de GitLab para Ivory37 IPTV.
+# Prueba la ventana de la app y compila los instaladores de Linux y Windows
+# (como catalogo-estable.yml en GitHub, pero sin publicar nada).
+# Los trabajos solo se lanzan si cambian sus carpetas, para ahorrar minutos.
+stages: [test, build]
+
+default:
+  interruptible: true
+
+.cambios-escritorio:
+  rules:
+    - changes: [app/**/*, docs/**/*, .gitlab-ci.yml]
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+linux:
+  extends: .cambios-escritorio
+  stage: build
+  image: node:24-bookworm
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends rpm fakeroot xvfb xauth libgtk-3-0 libnss3 libasound2 libgbm1 >/dev/null
+  script:
+    - cd app
+    - npm ci --no-audit --no-fund
+    - if test -f prepare.cjs; then node prepare.cjs; fi
+    - IVORY_TEST=1 timeout 75 xvfb-run -a node_modules/.bin/electron --no-sandbox . > smoke.log 2>&1 || true
+    - cat smoke.log
+    - grep -q WINDOW_OK smoke.log
+    - npx --no-install electron-builder --linux AppImage deb rpm --x64 --publish never
+  artifacts:
+    paths:
+      - app/dist/*.AppImage
+      - app/dist/*.deb
+      - app/dist/*.rpm
+    expire_in: 1 week
+
+# Runner de Windows alojado por GitLab (en beta).
+windows:
+  extends: .cambios-escritorio
+  stage: build
+  tags: [saas-windows-medium-amd64]
+  timeout: 40m
+  variables:
+    NODE_VERSION: "24.24.0"
+    NODE_SHA256: "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+  script:
+    - $ErrorActionPreference = "Stop"
+    - $ProgressPreference = "SilentlyContinue"
+    - $node = "node-v$env:NODE_VERSION-win-x64"
+    - Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/v$env:NODE_VERSION/$node.zip" -OutFile "$env:TEMP\node.zip"
+    - if ((Get-FileHash "$env:TEMP\node.zip" -Algorithm SHA256).Hash -ne $env:NODE_SHA256) { throw "La descarga de Node no coincide" }
+    - Expand-Archive "$env:TEMP\node.zip" -DestinationPath "$env:TEMP\node" -Force
+    - $env:PATH = "$env:TEMP\node\$node;$env:PATH"
+    - cd app
+    - npm ci --no-audit --no-fund
+    - if (Test-Path prepare.cjs) { node prepare.cjs }
+    - $env:IVORY_TEST = "1"
+    - cmd /c "node_modules\.bin\electron.cmd . > smoke.log 2>&1"
+    - Get-Content smoke.log
+    - if (!(Select-String -Quiet WINDOW_OK smoke.log)) { throw "No se abrio la ventana" }
+    - npx --no-install electron-builder --win nsis --x64 --publish never
+  artifacts:
+    paths:
+      - app/dist/*.exe
+    expire_in: 1 week
+
+# Comprueba la firma, los recursos y el icono del APK publicado (build-apk.yml).
+apk:
+  stage: test
+  image: ghcr.io/cirruslabs/android-sdk:36
+  rules:
+    - changes: [descargas/*.apk, android/**/*, docs/**/*, app/android.json, .gitlab-ci.yml]
+    - if: $CI_PIPELINE_SOURCE == "web"
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends jq unzip diffutils >/dev/null
+  script:
+    - apk=descargas/$(jq -r .file app/android.json)
+    - echo "$(jq -r .sha256 app/android.json)  $apk" | sha256sum -c -
+    - signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+    - |
+      "$signer" verify --print-certs "$apk" | grep -F 16d55c0d7542cabf77bc8c1b37979ec843b969aa9f9ebd127a8931bcfbed1ea3
+    - unzip -p "$apk" assets/extra.js | grep -c "IvoryNetwork.fetch"
+    - for f in index.html hls.min.js mpegts.min.js 512.png characters/goku.webp characters/vegeta.webp characters/gohan.webp; do unzip -p "$apk" "assets/$f" | cmp - "docs/$f" || exit 1; done
