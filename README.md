@@ -13,9 +13,9 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 ## Descargas actuales
 
 <!-- inicio estable -->
-**[Historial de versiones](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
+**[Última versión estable · v2.0.3](https://github.com/Ivory37goku/ivory37-iptv/releases/latest)**
 
-[APK](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.1.0.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage)
+[APK](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/Ivory37-IPTV-2.0.3.apk) · [EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe) · [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage)
 <!-- fin estable -->
 
 | Plataforma | Versión | Instalación |
