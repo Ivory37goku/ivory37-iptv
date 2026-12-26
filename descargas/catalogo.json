@@ -3,6 +3,38 @@
   "repository": "Ivory37goku/ivory37-iptv",
   "releases": [
     {
+      "tag_name": "v2.1.0",
+      "published_at": "2026-12-26T08:01:15Z",
+      "body": "Android 2.1.0 · Nueva biblioteca, favoritos y acceso al panel desde el reproductor. Escritorio 1.0.15.",
+      "assets": [
+        {
+          "name": "ivory37-iptv-1.0.15-x64.AppImage",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.15-x64.deb",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.15-x64.exe",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe",
+          "state": "uploaded"
+        },
+        {
+          "name": "ivory37-iptv-1.0.15-x64.rpm",
+          "browser_download_url": "https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm",
+          "state": "uploaded"
+        },
+        {
+          "name": "Ivory37-IPTV-2.1.0.apk",
+          "browser_download_url": "https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.1.0.apk",
+          "state": "uploaded"
+        }
+      ]
+    },
+    {
       "tag_name": "v2.0.3",
       "published_at": "2026-12-25T12:33:49Z",
       "body": "Android 2.0.3 incorpora la portada y el sonido de 工V龱尺ㄚ㇌7, reproducción con Media3, guía de programación y descargas por perfil. En pantalla completa se aprovecha el área de la cámara. «Ampliar» es el ajuste inicial si no has guardado otro.\n\nLa APK se instala aparte de Android 1.x. Si ya tienes la 2.0.2 con la misma firma, instala encima sin borrar tus datos. Compilación con firma de prueba y verificación estática, pendiente de pruebas en dispositivos físicos. Android 6.0 o posterior.\n\nLos instaladores para Windows y Linux se conservan sin cambios en la versión 1.0.15. Consulta SHA256SUMS para verificar los archivos.",
