@@ -28,7 +28,7 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 ## Instalar o actualizar en Android
 
 1. Descarga el archivo APK y ábrelo desde Descargas. En Android TV puedes transferir el archivo por USB.
-2. Si ya tienes la versión 2.0.2 con la misma firma, instala encima para conservar los datos. Si vienes de la edición 1.x, ambas aplicaciones pueden convivir. Guarda tus listas y comprueba la nueva edición antes de borrar la anterior. Los datos no se trasladan automáticamente.
+2. Si ya tienes la versión 2.0.3 con la misma firma, instala encima para conservar los datos. Si vienes de la edición 1.x, ambas aplicaciones pueden convivir. Guarda tus listas y comprueba la nueva edición antes de borrar la anterior. Los datos no se trasladan automáticamente.
 3. En **Mis listas**, añade una lista M3U por URL o archivo, o configura Xtream Codes. En televisión también puedes usar el QR desde el móvil en una red de confianza.
 
 ## Android 2.1.0
@@ -45,7 +45,7 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 
 ## Verificación y privacidad
 
-La APK usa el identificador `com.ivory37.tvapp` y el código de versión 203. Se distribuye con firma de prueba. Se verificaron la firma y los recursos del paquete. Queda pendiente la validación en dispositivos físicos. Las funciones de Android pueden diferir de las ediciones web y de escritorio.
+La APK usa el identificador `com.ivory37.tvapp` y el código de versión 210. Conserva el certificado Ivory37-Test de la 2.0.3. Se verificaron la firma y los recursos del paquete. Queda pendiente la validación en dispositivos físicos. Las funciones de Android pueden diferir de las ediciones web y de escritorio.
 
 [Sumas SHA-256 de los instaladores](descargas/SHA256SUMS). Para verificar la APK en Linux, ejecuta `sha256sum Ivory37-IPTV-2.1.0.apk`. En Windows utiliza `Get-FileHash .\Ivory37-IPTV-2.1.0.apk -Algorithm SHA256`.
 
