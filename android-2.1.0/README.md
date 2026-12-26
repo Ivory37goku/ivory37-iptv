@@ -4,7 +4,7 @@ El paquete com.ivory37.tvapp conserva la firma de la 2.0.3 y usa el código 210.
 
 ## Manejo
 
-- Pulsa ✦ en el borde derecho. Puedes arrastrarlo hacia arriba o abajo. Una pulsación de más de 850 ms lo oculta hasta recrear la pantalla.
+- Pulsa ✦ en el borde derecho. Se esconde solo a los 3 segundos y vuelve al tocar la pantalla. Puedes arrastrarlo hacia arriba o abajo. Una pulsación de más de 850 ms lo oculta hasta recrear la pantalla.
 - En Inicio, el panel muestra hasta diez títulos de Seguir viendo del perfil activo, con carátulas cuando se encuentran en caché. Toca una tarjeta para preparar la búsqueda o consultar tráilers en YouTube.
 - Dicta el título con Buscar por voz y pulsa la lupa antes de 90 segundos. Android gestiona el reconocimiento de voz con el servicio instalado.
 - Durante la reproducción individual se muestran resolución, frecuencia de fotogramas, bitrate declarado y búfer cuando Media3 facilita los datos. PiP requiere Android 8 o posterior y permiso del sistema. El selector de orientación se aplica al vídeo en móviles. La opción de enviar pantalla abre el selector del sistema. La duplicación depende del receptor y del fabricante.

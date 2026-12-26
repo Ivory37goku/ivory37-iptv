@@ -44,8 +44,30 @@ public final class Studio {
  static float field(Object f,String k){try{return ((Number)f.getClass().getField(k).get(f)).floatValue();}catch(Exception e){return -1;}}
  static String title(){Object t=call(media.get(),"getTitle");return t==null?"":t.toString();}
  public static void item(Object m){if(m!=null&&media.get()!=m)media=new WeakReference<>(m);}
+ // En móviles estrechos los botones partían las palabras: la interfaz se dibuja como si hubiera al menos 450 dp de ancho.
+ static final int ANCHO_MINIMO=450;
+ static void fit(Activity a){
+  android.content.res.Resources r=a.getResources();
+  android.content.res.Configuration c=new android.content.res.Configuration(r.getConfiguration());
+  if(c.smallestScreenWidthDp<=0||c.smallestScreenWidthDp>=ANCHO_MINIMO)return;
+  float factor=c.smallestScreenWidthDp/(float)ANCHO_MINIMO;
+  c.densityDpi=Math.round(c.densityDpi*factor);
+  c.screenWidthDp=Math.round(c.screenWidthDp/factor);
+  c.screenHeightDp=Math.round(c.screenHeightDp/factor);
+  c.smallestScreenWidthDp=ANCHO_MINIMO;
+  android.util.DisplayMetrics m=new android.util.DisplayMetrics();
+  m.setTo(r.getDisplayMetrics());
+  m.densityDpi=c.densityDpi;m.density=c.densityDpi/160f;m.scaledDensity=m.density*c.fontScale;
+  r.updateConfiguration(c,m);
+ }
  public static void home(Activity a){
   ref=new WeakReference<>(a);
+  fit(a);
+  // Al girar, Android restablece la escala: se vuelve a aplicar.
+  a.registerComponentCallbacks(new ComponentCallbacks(){
+   public void onConfigurationChanged(android.content.res.Configuration n){fit(a);}
+   public void onLowMemory(){}
+  });
   a.getWindow().getDecorView().post(()->{
    if(!valid(a))return;
    attach(a,a.getWindow().getDecorView(),null);
@@ -67,18 +89,32 @@ public final class Studio {
   TextView chip=new TextView(a);
   chip.setGravity(Gravity.CENTER);chip.setText("✦");chip.setTextSize(23);
   chip.setContentDescription("Herramientas IVORY37");chip.setFocusable(true);chip.setClickable(true);
-  chip.setElevation(dp(a,8));chip.setAlpha(.88f);
+  chip.setElevation(dp(a,8));chip.setAlpha(.82f);
+  // El botón se esconde solo a los 3 s. Cualquier toque en la pantalla lo vuelve a mostrar.
+  final long[] until={SystemClock.elapsedRealtime()+3000};
   chip.setOnFocusChangeListener((v,f)->{chip.setTextColor(f?Color.BLACK:color(a));chip.setBackground(bg(f?color(a):0xe5151420,dp(a,24)));});
   chip.getOnFocusChangeListener().onFocusChange(chip,false);
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(a,44),dp(a,44),Gravity.END|Gravity.CENTER_VERTICAL);
-  lp.rightMargin=dp(a,10);lp.leftMargin=dp(a,10);frame.addView(chip,lp);
+  lp.rightMargin=dp(a,10);lp.leftMargin=dp(a,10);View watcher=new View(a);
+  watcher.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+  // Mira los toques sin quedárselos: al devolver false siguen hacia el vídeo o la lista.
+  watcher.setOnTouchListener((v,e)->{until[0]=SystemClock.elapsedRealtime()+3000;if(chip.getAlpha()<.82f)chip.setAlpha(.82f);return false;});
+  frame.addView(watcher,new FrameLayout.LayoutParams(-1,-1));
+  frame.addView(chip,lp);
+  chip.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
+   public void onViewAttachedToWindow(View v){}
+   public void onViewDetachedFromWindow(View v){frame.post(()->frame.removeView(watcher));}
+  });
   chip.setOnClickListener(v->panel(a,pv,chip));
   chip.setOnLongClickListener(v->{v.setVisibility(View.GONE);tell(a,"Panel oculto hasta volver a abrir esta pantalla.");return true;});
   chip.setOnTouchListener(new View.OnTouchListener(){
-   float start,origin;boolean drag;
+   float start,origin;boolean drag,hidden;
    public boolean onTouch(View v,MotionEvent e){
     int act=e.getActionMasked();
-    if(act==MotionEvent.ACTION_DOWN){start=e.getRawY();origin=v.getTranslationY();drag=false;}
+    if(act==MotionEvent.ACTION_DOWN){start=e.getRawY();origin=v.getTranslationY();drag=false;hidden=v.getAlpha()==0f;}
+    until[0]=SystemClock.elapsedRealtime()+3000;
+    // Si estaba escondido, el primer toque solo lo enseña.
+    if(hidden){v.setAlpha(.82f);return true;}
     if(act==MotionEvent.ACTION_MOVE){float diff=e.getRawY()-start;if(Math.abs(diff)>dp(a,6))drag=true;
      if(drag){float limit=Math.max(0,(frame.getHeight()-v.getHeight())/2f-dp(a,12));v.setTranslationY(Math.max(-limit,Math.min(limit,origin+diff)));}}
     if(act==MotionEvent.ACTION_UP&&!drag){if(e.getEventTime()-e.getDownTime()>850)v.performLongClick();else v.performClick();}
@@ -91,10 +127,11 @@ public final class Studio {
     if(b-t!=w-y)chip.setTranslationY(0);
    }
   });
-  if(Build.VERSION.SDK_INT>=26)chip.post(new Runnable(){public void run(){
+  chip.post(new Runnable(){public void run(){
    if(!valid(a)||!chip.isAttachedToWindow())return;
-   chip.setAlpha(a.isInPictureInPictureMode()?0f:chip.hasFocus()?1f:.82f);
-   chip.postDelayed(this,800);
+   boolean pip=Build.VERSION.SDK_INT>=26&&a.isInPictureInPictureMode();
+   chip.setAlpha(pip?0f:chip.hasFocus()?1f:SystemClock.elapsedRealtime()<until[0]?.82f:0f);
+   chip.postDelayed(this,400);
   }});
   return chip;
  }
