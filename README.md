@@ -8,7 +8,7 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 
 [Descargas](#descargas-actuales) · [Instalación](#instalar-o-actualizar-en-android) · [Verificación y privacidad](#verificación-y-privacidad)
 
-**[Descargar la APK para Android](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.1.0.apk)** · [Escuchar la entrada](branding/entrada-android.wav) · [Historial de versiones](https://github.com/Ivory37goku/ivory37-iptv/releases)
+**[Descargar la APK para Android](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.2.1.apk)** · [Escuchar la entrada](branding/entrada-android.wav) · [Historial de versiones](https://github.com/Ivory37goku/ivory37-iptv/releases)
 
 ## Descargas actuales
 
@@ -20,7 +20,7 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 
 | Plataforma | Versión | Instalación |
 | --- | --- | --- |
-| Android, Android TV y TV Box | 2.1.0 | [APK universal](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.1.0.apk) · Android 6.0 o posterior |
+| Android, Android TV y TV Box | 2.2.1 | [APK universal](https://raw.githubusercontent.com/Ivory37goku/ivory37-iptv/main/descargas/Ivory37-IPTV-2.2.1.apk) · Android 6.0 o posterior |
 | Windows x64 | 1.0.15 | [Instalador EXE](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.exe) |
 | Linux x64 | 1.0.15 | [DEB](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.deb) · [RPM](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.rpm) · [AppImage](https://github.com/Ivory37goku/ivory37-iptv/releases/download/v2.0.3/ivory37-iptv-1.0.15-x64.AppImage) |
 | Navegador | Web | [Abrir reproductor](https://ivory37goku.github.io/ivory37-iptv/) |
@@ -31,7 +31,11 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 2. Si ya tienes la versión 2.0.3 con la misma firma, instala encima para conservar los datos. Si vienes de la edición 1.x, ambas aplicaciones pueden convivir. Guarda tus listas y comprueba la nueva edición antes de borrar la anterior. Los datos no se trasladan automáticamente.
 3. En **Mis listas**, añade una lista M3U por URL o archivo, o configura Xtream Codes. En televisión también puedes usar el QR desde el móvil en una red de confianza.
 
-## Android 2.1.0
+## Android 2.2.1
+
+En ✦ → Diagnóstico de listas puedes consultar las últimas respuestas HTTP. Se corrigieron rutas duplicadas en peticiones Xtream.
+
+### Funciones desde Android 2.1.0
 
 [Guía del panel y código de los cambios](android-2.1.0/).
 
@@ -45,9 +49,9 @@ Abre tu lista M3U o conecta tu cuenta de Xtream Codes para ver televisión, pel�
 
 ## Verificación y privacidad
 
-La APK usa el identificador `com.ivory37.tvapp` y el código de versión 210. Conserva el certificado Ivory37-Test de la 2.0.3. Se verificaron la firma y los recursos del paquete. Queda pendiente la validación en dispositivos físicos. Las funciones de Android pueden diferir de las ediciones web y de escritorio.
+La APK usa el identificador `com.ivory37.tvapp` y el código de versión 221. Usa la firma Ivory37 de la 2.1.0 de Creaciones. La edición antigua Ivory37-Test tiene otra firma. Se verificaron la firma y los recursos del paquete. Queda pendiente la validación en dispositivos físicos. Las funciones de Android pueden diferir de las ediciones web y de escritorio.
 
-[Sumas SHA-256 de los instaladores](descargas/SHA256SUMS). Para verificar la APK en Linux, ejecuta `sha256sum Ivory37-IPTV-2.1.0.apk`. En Windows utiliza `Get-FileHash .\Ivory37-IPTV-2.1.0.apk -Algorithm SHA256`.
+[Sumas SHA-256 de los instaladores](descargas/SHA256SUMS). Para verificar la APK en Linux, ejecuta `sha256sum Ivory37-IPTV-2.2.1.apk`. En Windows utiliza `Get-FileHash .\Ivory37-IPTV-2.2.1.apk -Algorithm SHA256`.
 
 Usa fuentes autorizadas y HTTPS siempre que sea posible. Las listas pueden contener credenciales. Evita publicar enlaces privados, copias de seguridad o capturas con contraseñas.
 
